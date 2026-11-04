@@ -13,6 +13,8 @@ services:
     volumes:
       - db_data:/var/lib/mysql
       - ./db/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/02_referenz.sql:/docker-entrypoint-initdb.d/02_referenz.sql:ro
+      - ./db/referenz:/referenz:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
