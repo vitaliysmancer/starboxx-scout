@@ -1,0 +1,752 @@
+{
+  "_status": "ENTWURF",
+  "_version": "0.7",
+  "_quelle": "Tabellen des Praxisbetreuers; Listenwerte als numerische IDs (id_*), nur \"Aussehen, Typ\" als Textschlüssel (id_starboxx_aussehen); Stand 04.11.2026 (mit Antworten des Praxisbetreuers vom 31.10.2026 und 04.11.2026: Anmeldung für andere Personen und Minderjährige, Geburtsdatum, Telefonnummer bei Kindern, Sprache Swahili)",
+  "fields": [
+    {
+      "field_id": "geburtsdatum",
+      "label_de": "Geburtsdatum",
+      "type": "date",
+      "required": true,
+      "required_in_portal": true,
+      "format_input": "TT.MM.JJJJ",
+      "format_storage": "JJJJ-MM-TT (ISO 8601, Spalte DATE)",
+      "min": "1900-01-01",
+      "max": "heute",
+      "no_future": true,
+      "note": "Praxisbetreuer 04.11.2026: Das Geburtsdatum muss im Anmeldeprozess immer erfasst werden (im Portal eines der ersten Felder); Alter und Volljährigkeit werden daraus berechnet. Ersetzt die Ja/Nein-Frage „18 oder älter?“ aus v0.6. Gilt für die Person, für die die Anmeldung erfolgt (bei „Für mein Kind“ das Geburtsdatum des Kindes). Wird erst gespeichert, wenn die Regel anmeldung_regel erfüllt ist; sonst wird es verworfen. Ein Alter im Freitext („Ich bin 16“) ersetzt das Geburtsdatum nicht, der Scout fragt dann nach dem Datum [mit Praxisbetreuer bestätigen].",
+      "ask_after": "anmeldung_fuer"
+    },
+    {
+      "field_id": "aussehen_typ",
+      "label_de": "Aussehen, Typ",
+      "type": "multi_choice",
+      "required": true,
+      "required_in_portal": true,
+      "options_source": "id_starboxx_aussehen",
+      "options": [
+        {
+          "value": "afro",
+          "label_de": "afrikanisch",
+          "label_en": "african"
+        },
+        {
+          "value": "asiatisch",
+          "label_de": "asiatisch",
+          "label_en": "asian"
+        },
+        {
+          "value": "indisch",
+          "label_de": "indisch",
+          "label_en": "indian"
+        },
+        {
+          "value": "mitteleuropäisch",
+          "label_de": "mitteleuropäisch",
+          "label_en": "central european"
+        },
+        {
+          "value": "nordisch",
+          "label_de": "nordisch",
+          "label_en": "nordic"
+        },
+        {
+          "value": "slawisch",
+          "label_de": "slawisch",
+          "label_en": "slavic"
+        },
+        {
+          "value": "südländisch-mediterran",
+          "label_de": "südländisch-mediterran",
+          "label_en": "southern-mediterranean"
+        }
+      ],
+      "note": "Art. 9 DSGVO; nur an Gemini-API"
+    },
+    {
+      "field_id": "haarfarbe",
+      "label_de": "Haarfarbe",
+      "type": "single_choice",
+      "required": true,
+      "required_in_portal": true,
+      "options_source": "id_haarfarbe",
+      "options": [
+        {
+          "value": "2",
+          "label_de": "blond",
+          "label_en": "blonde"
+        },
+        {
+          "value": "3",
+          "label_de": "dunkelblond",
+          "label_en": "dark blonde"
+        },
+        {
+          "value": "4",
+          "label_de": "braun",
+          "label_en": "brown"
+        },
+        {
+          "value": "5",
+          "label_de": "dunkelbraun",
+          "label_en": "dark brown"
+        },
+        {
+          "value": "6",
+          "label_de": "grau",
+          "label_en": "grey"
+        },
+        {
+          "value": "7",
+          "label_de": "schwarz",
+          "label_en": "black"
+        },
+        {
+          "value": "8",
+          "label_de": "rötlich",
+          "label_en": "red"
+        },
+        {
+          "value": "9",
+          "label_de": "andere",
+          "label_en": "others"
+        }
+      ]
+    },
+    {
+      "field_id": "haarlaenge",
+      "label_de": "Haarlänge",
+      "type": "single_choice",
+      "required": true,
+      "required_in_portal": true,
+      "options_source": "id_haarlaenge",
+      "options": [
+        {
+          "value": "2",
+          "label_de": "keine",
+          "label_en": "bald head"
+        },
+        {
+          "value": "3",
+          "label_de": "sehr kurz",
+          "label_en": "very short"
+        },
+        {
+          "value": "4",
+          "label_de": "kurz",
+          "label_en": "short"
+        },
+        {
+          "value": "5",
+          "label_de": "kinnlang",
+          "label_en": "chin length"
+        },
+        {
+          "value": "6",
+          "label_de": "mittellang",
+          "label_en": "shoulder length"
+        },
+        {
+          "value": "7",
+          "label_de": "lang",
+          "label_en": "long"
+        },
+        {
+          "value": "8",
+          "label_de": "sehr lang",
+          "label_en": "very long"
+        }
+      ]
+    },
+    {
+      "field_id": "augenfarbe",
+      "label_de": "Augenfarbe",
+      "type": "single_choice",
+      "required": true,
+      "required_in_portal": true,
+      "options_source": "id_augenfarbe",
+      "options": [
+        {
+          "value": "2",
+          "label_de": "hellbraun",
+          "label_en": "light brown"
+        },
+        {
+          "value": "3",
+          "label_de": "braun",
+          "label_en": "brown"
+        },
+        {
+          "value": "4",
+          "label_de": "dunkelbraun",
+          "label_en": "dark brown"
+        },
+        {
+          "value": "5",
+          "label_de": "grün",
+          "label_en": "green"
+        },
+        {
+          "value": "6",
+          "label_de": "grün-braun",
+          "label_en": "green-brown"
+        },
+        {
+          "value": "7",
+          "label_de": "blau",
+          "label_en": "blue"
+        },
+        {
+          "value": "8",
+          "label_de": "blau-grau",
+          "label_en": "blue-grey"
+        },
+        {
+          "value": "9",
+          "label_de": "blau-grün",
+          "label_en": "blue-green"
+        },
+        {
+          "value": "10",
+          "label_de": "andere",
+          "label_en": "others"
+        }
+      ]
+    },
+    {
+      "field_id": "koerpergroesse",
+      "label_de": "Körpergröße (cm)",
+      "type": "integer",
+      "required": true,
+      "required_in_portal": true,
+      "min": 30,
+      "max": 250,
+      "note": "Portal: erlaubt 30 bis 250 cm (Nachtest 22.10.2026)"
+    },
+    {
+      "field_id": "gewicht",
+      "label_de": "Gewicht (kg)",
+      "type": "integer",
+      "required": true,
+      "required_in_portal": true,
+      "max": 300,
+      "min": 5,
+      "note": "Praxisbetreuer 31.10.2026: Körpergewicht ab 5 kg möglich (Babys); Eltern melden teils ein Kind an. Portal: bis 300 kg."
+    },
+    {
+      "field_id": "bmi_check",
+      "label_de": "BMI-Plausibilität",
+      "type": "cross_field_rule",
+      "fields": [
+        "koerpergroesse",
+        "gewicht"
+      ],
+      "rule": "BMI = gewicht / (koerpergroesse/100)^2",
+      "limit": 50,
+      "note": "Praxisbetreuer (27.10.2026): ab BMI 50 Hinweis, dass der Nutzer die Daten noch einmal prüft; keine Sperre. Portal meldet BMI 300 bei 100 cm/300 kg",
+      "action": "warn"
+    },
+    {
+      "field_id": "strasse_hausnummer",
+      "label_de": "Straße und Hausnummer",
+      "type": "text",
+      "required": false
+    },
+    {
+      "field_id": "telefonnummer",
+      "label_de": "Telefonnummer",
+      "type": "phone",
+      "required": true,
+      "note": "Pflichtfeld: mindestens eine Nummer (Mobil oder Telefon), wie im Portal; Vitali 30.10.2026; Format-Prüfung; Praxisbetreuer 04.11.2026: Bei einer Anmeldung für ein Kind entscheiden Eltern bzw. Kind selbst, welche Nummer sie angeben"
+    },
+    {
+      "field_id": "sprache_1",
+      "label_de": "Sprache 1",
+      "type": "single_choice",
+      "required": false,
+      "options_source": "id_sprache",
+      "option_count": 98,
+      "note": "98 Einträge; „Swahili“ nur noch einmal (ID 82, Schlüssel swahili): der Eintrag „swali“ (ID 83) wurde laut Praxisbetreuer 04.11.2026 aus dem Portal entfernt. Erkennung: „Swahili“ und „Suaheli“ werden ID 82 zugeordnet; IDs nicht im Code festlegen, sondern aus den Referenztabellen lesen",
+      "input": "free_text_mapped (keine Chips, zu viele Sprachen); weitere Sprachen im Dialog erfragen"
+    },
+    {
+      "field_id": "sprachkenntnis_1",
+      "label_de": "Sprachkenntnis 1",
+      "type": "single_choice",
+      "required": false,
+      "depends_on": "sprache_1",
+      "options_source": "id_sprachlevel",
+      "options": [
+        {
+          "value": "2",
+          "label_de": "Grundkenntnisse",
+          "label_en": "basic knowledge"
+        },
+        {
+          "value": "3",
+          "label_de": "Fortgeschritten",
+          "label_en": "advanced"
+        },
+        {
+          "value": "4",
+          "label_de": "Fließend",
+          "label_en": "fluently"
+        },
+        {
+          "value": "5",
+          "label_de": "Muttersprache",
+          "label_en": "native language"
+        }
+      ],
+      "input": "chips"
+    },
+    {
+      "field_id": "sprache_2",
+      "label_de": "Sprache 2",
+      "type": "single_choice",
+      "required": false,
+      "options_source": "id_sprache",
+      "input": "free_text_mapped (keine Chips, zu viele Sprachen); weitere Sprachen im Dialog erfragen"
+    },
+    {
+      "field_id": "sprachkenntnis_2",
+      "label_de": "Sprachkenntnis 2",
+      "type": "single_choice",
+      "required": false,
+      "depends_on": "sprache_2",
+      "options_source": "id_sprachlevel",
+      "options": [
+        {
+          "value": "2",
+          "label_de": "Grundkenntnisse",
+          "label_en": "basic knowledge"
+        },
+        {
+          "value": "3",
+          "label_de": "Fortgeschritten",
+          "label_en": "advanced"
+        },
+        {
+          "value": "4",
+          "label_de": "Fließend",
+          "label_en": "fluently"
+        },
+        {
+          "value": "5",
+          "label_de": "Muttersprache",
+          "label_en": "native language"
+        }
+      ],
+      "input": "chips"
+    },
+    {
+      "field_id": "social_media",
+      "label_de": "Social Media",
+      "type": "object",
+      "required": false,
+      "properties": {
+        "plattform": {
+          "type": "single_choice",
+          "options": [
+            {
+              "value": "Instagram",
+              "label_de": "Instagram"
+            },
+            {
+              "value": "TikTok",
+              "label_de": "TikTok"
+            },
+            {
+              "value": "YouTube",
+              "label_de": "YouTube"
+            },
+            {
+              "value": "LinkedIn",
+              "label_de": "LinkedIn"
+            },
+            {
+              "value": "Facebook",
+              "label_de": "Facebook"
+            }
+          ],
+          "note": "Auswahlliste des Portals (fünf Einträge, Stand 30.10.2026); Werte als Text, IDs beim Praxisbetreuer erfragen"
+        },
+        "profilname": {
+          "type": "text",
+          "note": "Portal: nur Profil- oder Benutzername eingeben, der Link wird automatisch erstellt"
+        }
+      },
+      "note": "Portal: Bereich „Social Media Profile“ unten auf der Seite „Eigene Kontaktdaten“: Feld „Social Media“ (Auswahlliste, fünf Einträge) und „Dein Profil-Name“ (Text); mit „hinzufügen“ mehrere Profile möglich. Praxisbetreuer 31.10.2026: freiwillig, die Seite lässt sich ohne Eintrag speichern. Plattform per Chips, Profilname genau übernehmen und vom Nutzer bestätigen lassen.",
+      "required_in_portal": false,
+      "multiple": true
+    },
+    {
+      "field_id": "konfektion",
+      "label_de": "Konfektion",
+      "type": "single_choice",
+      "required": false,
+      "options_source": "id_konfektion",
+      "options": [
+        {
+          "value": "2",
+          "label_de": "XS",
+          "label_en": "XS"
+        },
+        {
+          "value": "3",
+          "label_de": "S",
+          "label_en": "S"
+        },
+        {
+          "value": "4",
+          "label_de": "M",
+          "label_en": "M"
+        },
+        {
+          "value": "5",
+          "label_de": "L",
+          "label_en": "L"
+        },
+        {
+          "value": "6",
+          "label_de": "XL",
+          "label_en": "XL"
+        },
+        {
+          "value": "7",
+          "label_de": "XXL",
+          "label_en": "XXL"
+        }
+      ],
+      "ask_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "3",
+          "4",
+          "5",
+          "7",
+          "8",
+          "11",
+          "13",
+          "15"
+        ]
+      },
+      "offer_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "2",
+          "9",
+          "10",
+          "12",
+          "14",
+          "16",
+          "17"
+        ]
+      },
+      "never_if_only": [
+        "6",
+        "18"
+      ],
+      "note": "Praxisbetreuer 31.10.2026: Abfrage nach Tätigkeit (zwingend: Model, Laufsteg, Hand-/Fußmodel, Schauspieler, Kleindarsteller, Komparse, Tänzer, Doppelgänger; optional: TV-Kandidat, Moderator, Influencer, Familie, Sänger, Musiker, Unterhaltungskünstler; nicht: Synchronsprecher, Publikum)"
+    },
+    {
+      "field_id": "konfektionsgroesse",
+      "label_de": "Konfektionsgröße (Zahl)",
+      "type": "single_choice",
+      "required": false,
+      "options_source": "id_konfektionsgroesse",
+      "option_count": 54,
+      "min_value": 23,
+      "max_value": 176,
+      "note": "Eigenes Feld neben Konfektion (XS bis XXL); Abfrage wie Konfektion",
+      "ask_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "3",
+          "4",
+          "5",
+          "7",
+          "8",
+          "11",
+          "13",
+          "15"
+        ]
+      },
+      "offer_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "2",
+          "9",
+          "10",
+          "12",
+          "14",
+          "16",
+          "17"
+        ]
+      },
+      "never_if_only": [
+        "6",
+        "18"
+      ]
+    },
+    {
+      "field_id": "schuhgroesse",
+      "label_de": "Schuhgröße",
+      "type": "number",
+      "required": false,
+      "min": 13,
+      "max": 56,
+      "note": "Praxisbetreuer 29.10.2026: Freitextfeld mit Zahlen; Spanne EU 13 bis 56+; Datenbank DECIMAL (3,1) wegen halber Größen; Abfrage wie Konfektion (31.10.2026)",
+      "ask_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "3",
+          "4",
+          "5",
+          "7",
+          "8",
+          "11",
+          "13",
+          "15"
+        ]
+      },
+      "offer_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "2",
+          "9",
+          "10",
+          "12",
+          "14",
+          "16",
+          "17"
+        ]
+      },
+      "never_if_only": [
+        "6",
+        "18"
+      ]
+    },
+    {
+      "field_id": "brustumfang",
+      "label_de": "Brustumfang (cm)",
+      "type": "integer",
+      "required": false,
+      "min": 25,
+      "max": 180,
+      "ask_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "5",
+          "7",
+          "8",
+          "11",
+          "13"
+        ]
+      },
+      "note": "Praxisbetreuer 29.10.2026: Freitextfeld mit Zahlen; Spanne ca. 25 bis 180+ cm. Abfrage (31.10.2026) bei Fotomodel/Model, Laufstegmodel, Doppelgänger:in, Tänzer:in, Schauspieler:in; nicht bei Hand-/Fußmodel; bei den übrigen Tätigkeiten genügt die Konfektionsgröße"
+    },
+    {
+      "field_id": "taetigkeit",
+      "label_de": "Tätigkeit",
+      "type": "multi_choice",
+      "required": false,
+      "options_source": "id_beruf",
+      "options": [
+        {
+          "value": "2",
+          "label_de": "TV-Kandidat:in",
+          "label_en": "TV candidate"
+        },
+        {
+          "value": "3",
+          "label_de": "Komparse / Statist:in",
+          "label_en": "extra/background actor"
+        },
+        {
+          "value": "4",
+          "label_de": "Kleindarsteller:in",
+          "label_en": "bit player/extra with text"
+        },
+        {
+          "value": "5",
+          "label_de": "Schauspieler:in",
+          "label_en": "actor/actress"
+        },
+        {
+          "value": "6",
+          "label_de": "Synchronsprecher:in",
+          "label_en": "voice actor/actress"
+        },
+        {
+          "value": "7",
+          "label_de": "Fotomodel/Model",
+          "label_en": "photo model/model"
+        },
+        {
+          "value": "8",
+          "label_de": "Laufstegmodel",
+          "label_en": "runway model"
+        },
+        {
+          "value": "9",
+          "label_de": "Moderator:in",
+          "label_en": "presenter / moderator"
+        },
+        {
+          "value": "10",
+          "label_de": "Sänger:in",
+          "label_en": "singer"
+        },
+        {
+          "value": "11",
+          "label_de": "Doppelgänger:in",
+          "label_en": "lookalike/double"
+        },
+        {
+          "value": "12",
+          "label_de": "Unterhaltungskünstler:in",
+          "label_en": "entertainer"
+        },
+        {
+          "value": "13",
+          "label_de": "Tänzer:in",
+          "label_en": "dancer"
+        },
+        {
+          "value": "14",
+          "label_de": "Musiker:in",
+          "label_en": "musician"
+        },
+        {
+          "value": "15",
+          "label_de": "Hand-/Fußmodel",
+          "label_en": "hand & foot model"
+        },
+        {
+          "value": "16",
+          "label_de": "Familie",
+          "label_en": "family"
+        },
+        {
+          "value": "17",
+          "label_de": "Influencer:in",
+          "label_en": "Influencer"
+        },
+        {
+          "value": "18",
+          "label_de": "Publikum/Zuschauer:in",
+          "label_en": "audience"
+        }
+      ],
+      "note": "Praxisbetreuer 29.10.2026: Abfrage ja, mehrere Werte möglich; Selbsteinschätzung bzw. Wunschvorstellung (Interesse und Fähigkeiten)"
+    },
+    {
+      "field_id": "beruf",
+      "label_de": "Beruf",
+      "type": "text",
+      "required": false,
+      "max_length": 100,
+      "note": "Freitext, echter Beruf (z. B. Student, Maler/Lackierer); Praxisbetreuer 27.10.2026"
+    }
+  ],
+  "sitzung": {
+    "_hinweis": "Gesprächsangaben der Sitzung (Schritt 1 des Dialogkonzepts). Sie gehören nicht zum Portalprofil, werden nicht an das Portal übergeben und zählen nicht zu den 20 Feldern des Kernprofils.",
+    "_quelle": "Auskunft des Praxisbetreuers vom 31.10.2026: Anmeldung bei Starboxx ab 18 Jahren; mit Zustimmung der Eltern oder durch ein Elternteil auch früher; kein Mindest- und kein Höchstalter; Frage „für dich oder jemand anderen?“ als eine der ersten Fragen; Auskunft vom 04.11.2026: Zusicherung der Eltern über den Chip „Meine Eltern sind einverstanden“ genügt, Alter aus dem Geburtsdatum",
+    "fields": [
+      {
+        "field_id": "anmeldung_fuer",
+        "label_de": "Anmeldung für",
+        "type": "single_choice",
+        "required": true,
+        "required_in_portal": false,
+        "options": [
+          {
+            "value": "selbst",
+            "label_de": "Für mich"
+          },
+          {
+            "value": "kind",
+            "label_de": "Für mein Kind"
+          },
+          {
+            "value": "andere",
+            "label_de": "Für eine andere Person"
+          }
+        ],
+        "note": "Wird direkt nach der Einwilligung gefragt, vor allen Profilangaben."
+      },
+      {
+        "field_id": "person_ab_18",
+        "label_de": "Person ist 18 Jahre oder älter (berechnet)",
+        "type": "boolean",
+        "required": true,
+        "required_in_portal": false,
+        "note": "Wird aus dem Geburtsdatum berechnet und nicht mehr abgefragt (v0.7; in v0.6 Ja/Nein-Frage). Gilt für die Person, für die die Anmeldung erfolgt.",
+        "computed_from": "geburtsdatum",
+        "rule_compute": "true, wenn der 18. Geburtstag am Tag der Sitzung erreicht oder überschritten ist (Datum in der Zeitzone Europe/Berlin)",
+        "ask": false
+      },
+      {
+        "field_id": "zustimmung_eltern_at",
+        "label_de": "Zusicherung der Eltern",
+        "type": "timestamp",
+        "required": false,
+        "required_in_portal": false,
+        "ask_if": {
+          "anmeldung_fuer": "selbst",
+          "person_ab_18": false
+        },
+        "note": "Zeitpunkt, an dem der Minderjährige zusichert, dass die Eltern einverstanden sind (Chip „Meine Eltern sind einverstanden“). Gilt als glaubhafte Versicherung, wird nicht weiter geprüft. Wortlaut und Chip vom Praxisbetreuer am 04.11.2026 bestätigt."
+      },
+      {
+        "field_id": "anmeldung_regel",
+        "label_de": "Regel für die Anmeldung",
+        "type": "cross_field_rule",
+        "fields": [
+          "anmeldung_fuer",
+          "geburtsdatum",
+          "person_ab_18",
+          "zustimmung_eltern_at"
+        ],
+        "rule": "selbst und ab 18: weiter. selbst und unter 18: weiter nur mit Zusicherung der Eltern. kind: weiter nur wenn das Kind unter 18 ist. andere: weiter nur wenn die Person unter 18 ist und der Nutzer Elternteil ist [Erziehungsberechtigte klären]. Sonst endet das Gespräch, es werden keine Profilangaben gespeichert (auch das eingegebene Geburtsdatum nicht).",
+        "action": "stop",
+        "note": "Praxisbetreuer 31.10.2026: Personen ab 18 melden sich selbst an; Elternteil kann für ein Kind anmelden; Minderjähriger braucht glaubhafte Zustimmung der Eltern."
+      }
+    ]
+  },
+  "_aenderungen_v0_3": [
+    "Listenwerte als numerische IDs (Haarfarbe, Haarlänge, Augenfarbe, Konfektion)",
+    "Gewicht: min 20 (eigene Annahme)",
+    "bmi_check: Hinweis ab BMI 50",
+    "neu: konfektionsgroesse, brustumfang, taetigkeit",
+    "beruf jetzt Freitext (bisher Liste id_beruf, die Tätigkeiten enthält)"
+  ],
+  "_aenderungen_v0_4": [
+    "taetigkeit: Mehrfachauswahl (Praxisbetreuer 29.10.2026)",
+    "brustumfang: Bereich 25 bis 180, Abfrage nur bei Models",
+    "schuhgroesse: Bereich 13 bis 56 (EU)",
+    "Fotos: Originale unbearbeitet inklusive EXIF speichern (Praxisbetreuer)",
+    "telefonnummer: Pflichtfeld (30.10.2026)",
+    "social_media: Pflichtfeld wie auf dem Portal (30.10.2026), Bestätigung offen"
+  ],
+  "_aenderungen_v0_5": [
+    "gewicht min 20 -> 5 (Praxisbetreuer: ab 5 kg)",
+    "social_media: freiwillig (kein Pflichtfeld)",
+    "sprache_1/2: keine Chips, Erkennung aus Text; Swahili 82/83 = zwei Dialekte",
+    "konfektion, konfektionsgroesse, schuhgroesse: ask_if/offer_if nach Tätigkeit",
+    "brustumfang: ask_if Tätigkeit 5, 7, 8, 11, 13 (nicht 15)"
+  ],
+  "_aenderungen_v0_6": [
+    "neuer Block „sitzung“ (anmeldung_fuer, person_ab_18, zustimmung_eltern_at, Regel anmeldung_regel); nicht Teil der 19 Portalfelder",
+    "Portalfelder unverändert (19 Felder und Regel bmi_check)"
+  ],
+  "_aenderungen_v0_7": [
+    "neues Pflichtfeld geburtsdatum (Praxisbetreuer 04.11.2026); Kernprofil jetzt 20 Felder",
+    "sitzung.person_ab_18: nicht mehr abgefragt, sondern aus geburtsdatum berechnet",
+    "anmeldung_regel: Geburtsdatum wird bei nicht erfüllter Regel verworfen",
+    "sprache_1/2: 98 Einträge, „Swahili“ nur noch ID 82 (ID 83 „swali“ im Portal entfernt); keine Standard-ID nötig",
+    "telefonnummer: bei Anmeldung für ein Kind entscheiden Eltern bzw. Kind, welche Nummer",
+    "Regel bmi_check unverändert"
+  ]
+}
