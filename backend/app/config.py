@@ -1,0 +1,18 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file="../.env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    mariadb_database: str
+    mariadb_user: str
+    mariadb_password: str
+    db_host: str = "127.0.0.1"
+    db_port: int = 3307
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-flash-latest"
+
+
+settings = Settings()
