@@ -14,6 +14,15 @@ def session_anlegen() -> str:
     return token
 
 
+def anmeldung_setzen(token: str, anmeldung_fuer: str) -> bool:
+    with engine.begin() as conn:
+        ergebnis = conn.execute(
+            text("UPDATE sessions SET anmeldung_fuer = :wert WHERE session_token = :token"),
+            {"wert": anmeldung_fuer, "token": token},
+        )
+    return ergebnis.rowcount > 0
+
+
 def einwilligung_setzen(token: str) -> bool:
     with engine.begin() as conn:
         ergebnis = conn.execute(
