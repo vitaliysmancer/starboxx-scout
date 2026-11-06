@@ -1,3 +1,10 @@
+GUELTIGE_ANMELDUNGEN = ("selbst", "kind", "andere")
+
+
+def ist_gueltige_anmeldung(wert: str) -> bool:
+    return wert in GUELTIGE_ANMELDUNGEN
+
+
 def darf_weiter(anmeldung_fuer: str, ab_18: bool, zustimmung_eltern: bool) -> bool:
     if anmeldung_fuer == "selbst":
         if ab_18:
