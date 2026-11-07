@@ -1,4 +1,6 @@
-from app.dialog import dialog_fields, is_applicable, next_field
+from datetime import date
+
+from app.dialog import antworten_ergaenzen, dialog_fields, is_applicable, next_field
 from app.schema import load_schema
 
 KONFEKTION = {
@@ -6,6 +8,7 @@ KONFEKTION = {
     "ask_if": {"field": "taetigkeit", "contains_any": ["3", "4"]},
 }
 TAETIGKEIT = {"field_id": "taetigkeit", "type": "multi_choice"}
+HEUTE = date(2026, 11, 7)
 
 
 def test_feld_ohne_bedingung_ist_anwendbar():
@@ -90,3 +93,29 @@ def test_dialog_fields_beginnt_mit_sitzungsfeldern():
 def test_dialog_fields_enthaelt_alle_25_felder():
     felder = dialog_fields(load_schema())
     assert len(felder) == 25
+
+
+def test_ergaenzen_erwachsen():
+    ergebnis = antworten_ergaenzen({"geburtsdatum": "01.01.2000"}, HEUTE)
+    assert ergebnis["person_ab_18"] is True
+
+
+def test_ergaenzen_minderjaehrig():
+    ergebnis = antworten_ergaenzen({"geburtsdatum": "01.01.2012"}, HEUTE)
+    assert ergebnis["person_ab_18"] is False
+
+
+def test_ergaenzen_ohne_geburtsdatum():
+    ergebnis = antworten_ergaenzen({"anmeldung_fuer": "selbst"}, HEUTE)
+    assert "person_ab_18" not in ergebnis
+
+
+def test_ergaenzen_veraendert_original_nicht():
+    original = {"geburtsdatum": "01.01.2000"}
+    antworten_ergaenzen(original, HEUTE)
+    assert "person_ab_18" not in original
+
+
+def test_ergaenzen_ungueltiges_datum():
+    ergebnis = antworten_ergaenzen({"geburtsdatum": "kein datum"}, HEUTE)
+    assert "person_ab_18" not in ergebnis

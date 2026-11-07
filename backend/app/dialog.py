@@ -1,3 +1,8 @@
+from datetime import date, datetime
+
+from app.alter import ist_ab_18
+
+
 def _bedingung_erfuellt(bedingung: dict, antworten: dict) -> bool:
     if "field" in bedingung:
         antwort = antworten.get(bedingung["field"], [])
@@ -34,3 +39,15 @@ def next_field(felder: list, antworten: dict):
         if is_applicable(feld, antworten):
             return feld
     return None
+
+
+def antworten_ergaenzen(antworten: dict, heute: date) -> dict:
+    ergebnis = dict(antworten)
+    text = antworten.get("geburtsdatum")
+    if text:
+        try:
+            datum = datetime.strptime(text, "%d.%m.%Y").date()
+        except ValueError:
+            return ergebnis
+        ergebnis["person_ab_18"] = ist_ab_18(datum, heute)
+    return ergebnis
