@@ -2,10 +2,16 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from app.db import check_connection
+from app.dialog import dialog_fields, next_field
 from app.regeln import ist_gueltige_anmeldung
+from app.schema import load_schema
 from app.session_db import anmeldung_setzen, einwilligung_setzen, session_anlegen
 
 app = FastAPI(title="Starboxx Scout")
+
+
+class NaechsteFrageEingabe(BaseModel):
+    antworten: dict = {}
 
 
 class AnmeldungEingabe(BaseModel):
@@ -38,3 +44,11 @@ def anmeldung(token: str, eingabe: AnmeldungEingabe):
     if not anmeldung_setzen(token, eingabe.anmeldung_fuer):
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
     return {"status": "ok"}
+
+
+@app.post("/dialog/naechste-frage")
+def naechste_frage(eingabe: NaechsteFrageEingabe):
+    feld = next_field(dialog_fields(load_schema()), eingabe.antworten)
+    if feld is None:
+        return {"fertig": True}
+    return {"fertig": False, "field_id": feld["field_id"], "label": feld.get("label_de")}
