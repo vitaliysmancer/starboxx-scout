@@ -1,8 +1,11 @@
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from app.db import check_connection
-from app.dialog import dialog_fields, next_field
+from app.dialog import antworten_ergaenzen, dialog_fields, next_field
 from app.regeln import ist_gueltige_anmeldung
 from app.schema import load_schema
 from app.session_db import anmeldung_setzen, einwilligung_setzen, session_anlegen
@@ -48,7 +51,9 @@ def anmeldung(token: str, eingabe: AnmeldungEingabe):
 
 @app.post("/dialog/naechste-frage")
 def naechste_frage(eingabe: NaechsteFrageEingabe):
-    feld = next_field(dialog_fields(load_schema()), eingabe.antworten)
+    heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
+    antworten = antworten_ergaenzen(eingabe.antworten, heute)
+    feld = next_field(dialog_fields(load_schema()), antworten)
     if feld is None:
         return {"fertig": True}
     return {"fertig": False, "field_id": feld["field_id"], "label": feld.get("label_de")}
