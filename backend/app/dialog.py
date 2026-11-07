@@ -5,6 +5,10 @@ def _bedingung_erfuellt(bedingung: dict, antworten: dict) -> bool:
     return all(antworten.get(feld) == erwartet for feld, erwartet in bedingung.items())
 
 
+def dialog_fields(schema: dict) -> list:
+    return schema["sitzung"]["fields"] + schema["fields"]
+
+
 def is_applicable(feld: dict, antworten: dict) -> bool:
     if feld.get("type") == "cross_field_rule" or "computed_from" in feld:
         return False

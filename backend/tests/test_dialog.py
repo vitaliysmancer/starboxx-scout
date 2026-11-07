@@ -1,4 +1,5 @@
-from app.dialog import is_applicable, next_field
+from app.dialog import dialog_fields, is_applicable, next_field
+from app.schema import load_schema
 
 KONFEKTION = {
     "field_id": "konfektion",
@@ -79,3 +80,13 @@ def test_next_field_alles_beantwortet():
     felder = [KONFEKTION, TAETIGKEIT]
     antworten = {"taetigkeit": ["6"]}
     assert next_field(felder, antworten) is None
+
+
+def test_dialog_fields_beginnt_mit_sitzungsfeldern():
+    felder = dialog_fields(load_schema())
+    assert felder[0]["field_id"] == "anmeldung_fuer"
+
+
+def test_dialog_fields_enthaelt_alle_25_felder():
+    felder = dialog_fields(load_schema())
+    assert len(felder) == 25
