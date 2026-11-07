@@ -16,3 +16,14 @@ def darf_weiter(anmeldung_fuer: str, ab_18: bool, zustimmung_eltern: bool) -> bo
         # TODO: bei "andere" noch Erziehungsberechtigte klären (offen)
 
     return False  # unbekannter Wert
+
+
+def ist_gesperrt(antworten: dict) -> bool:
+    anmeldung = antworten.get("anmeldung_fuer")
+    ab_18 = antworten.get("person_ab_18")
+    if anmeldung is None or ab_18 is None:
+        return False
+    if anmeldung == "selbst" and not ab_18 and "zustimmung_eltern_at" not in antworten:
+        return False
+    zustimmung = antworten.get("zustimmung_eltern_at", False)
+    return not darf_weiter(anmeldung, ab_18, zustimmung)
