@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 from app.db import check_connection
 from app.dialog import antworten_ergaenzen, dialog_fields, next_field
-from app.regeln import ist_gueltige_anmeldung
+from app.regeln import ist_gesperrt, ist_gueltige_anmeldung
 from app.schema import load_schema
 from app.session_db import anmeldung_setzen, einwilligung_setzen, session_anlegen
 
@@ -53,6 +53,8 @@ def anmeldung(token: str, eingabe: AnmeldungEingabe):
 def naechste_frage(eingabe: NaechsteFrageEingabe):
     heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
     antworten = antworten_ergaenzen(eingabe.antworten, heute)
+    if ist_gesperrt(antworten):
+        return {"fertig": False, "gesperrt": True}
     feld = next_field(dialog_fields(load_schema()), antworten)
     if feld is None:
         return {"fertig": True}
