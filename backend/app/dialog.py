@@ -26,10 +26,25 @@ def is_applicable(feld: dict, antworten: dict) -> bool:
     if danach and danach not in antworten:
         return False
 
-    bedingung = feld.get("ask_if")
-    if bedingung:
-        return _bedingung_erfuellt(bedingung, antworten)
+    pflicht = feld.get("ask_if")
+    angebot = feld.get("offer_if")
+    if pflicht or angebot:
+        if pflicht and _bedingung_erfuellt(pflicht, antworten):
+            return True
+        if angebot and _bedingung_erfuellt(angebot, antworten):
+            return True
+        return False
     return True
+
+
+def ist_optional(feld: dict, antworten: dict) -> bool:
+    pflicht = feld.get("ask_if")
+    if pflicht and _bedingung_erfuellt(pflicht, antworten):
+        return False
+    angebot = feld.get("offer_if")
+    if angebot:
+        return _bedingung_erfuellt(angebot, antworten)
+    return False
 
 
 def next_field(felder: list, antworten: dict):
