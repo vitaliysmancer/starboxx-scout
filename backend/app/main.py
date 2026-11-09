@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 from app.db import check_connection
 from app.dialog import antworten_ergaenzen, dialog_fields, next_field
-from app.regeln import ist_gesperrt, ist_gueltige_anmeldung
+from app.regeln import bmi_warnung, ist_gesperrt, ist_gueltige_anmeldung
 from app.schema import load_schema
 from app.session_db import anmeldung_setzen, einwilligung_setzen, session_anlegen
 
@@ -55,7 +55,15 @@ def naechste_frage(eingabe: NaechsteFrageEingabe):
     antworten = antworten_ergaenzen(eingabe.antworten, heute)
     if ist_gesperrt(antworten):
         return {"fertig": False, "gesperrt": True}
+    hinweise = []
+    if bmi_warnung(antworten):
+        hinweise.append("bmi_pruefen")
     feld = next_field(dialog_fields(load_schema()), antworten)
     if feld is None:
-        return {"fertig": True}
-    return {"fertig": False, "field_id": feld["field_id"], "label": feld.get("label_de")}
+        return {"fertig": True, "hinweise": hinweise}
+    return {
+        "fertig": False,
+        "field_id": feld["field_id"],
+        "label": feld.get("label_de"),
+        "hinweise": hinweise,
+    }
