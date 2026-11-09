@@ -1,3 +1,4 @@
+import re
 from datetime import date, datetime
 
 
@@ -14,6 +15,12 @@ def validate_value(field: dict, value) -> str | None:
         return _check_choice(field, value)
     if t == "multi_choice":
         return _check_multi(field, value)
+    if t == "phone":
+        return _check_phone(value)
+    if t == "boolean":
+        return _check_boolean(value)
+    if t == "timestamp":
+        return _check_timestamp(value)
     return None  # andere Typen kommen später
 
 
@@ -88,5 +95,32 @@ def _check_multi(field: dict, value) -> str | None:
         fehler = _check_choice(field, item)
         if fehler:
             return fehler
+
+    return None
+
+
+def _check_phone(value) -> str | None:
+    if not isinstance(value, str):
+        return "Bitte eine Telefonnummer angeben."
+
+    bereinigt = re.sub(r"[ \-/()]", "", value)
+    if not re.fullmatch(r"\+?\d{6,15}", bereinigt):
+        return "Bitte eine gültige Telefonnummer angeben."
+
+    return None
+
+
+def _check_boolean(value) -> str | None:
+    if not isinstance(value, bool):
+        return "Bitte Ja oder Nein angeben."
+
+    return None
+
+
+def _check_timestamp(value) -> str | None:
+    try:
+        datetime.fromisoformat(value)
+    except (ValueError, TypeError):
+        return "Bitte einen Zeitpunkt im Format JJJJ-MM-TTThh:mm:ss angeben."
 
     return None
