@@ -1,4 +1,5 @@
 GUELTIGE_ANMELDUNGEN = ("selbst", "kind", "andere")
+BMI_LIMIT = 50
 
 
 def ist_gueltige_anmeldung(wert: str) -> bool:
@@ -27,3 +28,16 @@ def ist_gesperrt(antworten: dict) -> bool:
         return False
     zustimmung = antworten.get("zustimmung_eltern_at", False)
     return not darf_weiter(anmeldung, ab_18, zustimmung)
+
+
+def berechne_bmi(groesse_cm: int, gewicht_kg: int) -> float:
+    meter = groesse_cm / 100
+    return gewicht_kg / meter ** 2
+
+
+def bmi_warnung(antworten: dict) -> bool:
+    groesse = antworten.get("koerpergroesse")
+    gewicht = antworten.get("gewicht")
+    if groesse is None or gewicht is None:
+        return False
+    return berechne_bmi(groesse, gewicht) >= BMI_LIMIT
