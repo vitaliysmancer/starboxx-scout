@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from app.db import check_connection
-from app.dialog import antworten_ergaenzen, dialog_fields, next_field
+from app.dialog import antworten_ergaenzen, dialog_fields, ist_optional, next_field
 from app.regeln import bmi_warnung, ist_gesperrt, ist_gueltige_anmeldung
 from app.schema import load_schema
 from app.session_db import anmeldung_setzen, einwilligung_setzen, session_anlegen
@@ -66,4 +66,5 @@ def naechste_frage(eingabe: NaechsteFrageEingabe):
         "field_id": feld["field_id"],
         "label": feld.get("label_de"),
         "hinweise": hinweise,
+        "optional": ist_optional(feld, antworten),
     }
