@@ -10,9 +10,13 @@ SPALTEN = {
     "koerpergroesse": "koerpergroesse",
     "gewicht": "gewicht",
     "beruf": "beruf_freitext",
+    "konfektion": "id_konfektion",
+    "konfektionsgroesse": "id_konfektionsgroesse",
+    "schuhgroesse": "schuhgroesse",
+    "brustumfang": "brustumfang",
 }
 
-ID_FELDER = ("haarfarbe", "haarlaenge", "augenfarbe")
+ID_FELDER = ("haarfarbe", "haarlaenge", "augenfarbe", "konfektion", "konfektionsgroesse")
 
 FELDER = {spalte: feld for feld, spalte in SPALTEN.items()}
 
@@ -43,5 +47,7 @@ def antworten_aus_profil(zeile: dict) -> dict:
             wert = str(wert)
         elif feld == "geburtsdatum":
             wert = wert.strftime("%d.%m.%Y")
+        elif feld == "schuhgroesse":
+            wert = float(wert)
         ergebnis[feld] = wert
     return ergebnis
