@@ -1,0 +1,69 @@
+from app.mehrfach import (
+    aussehen_keys,
+    social_media_zeilen,
+    sprachen_doppelt,
+    sprachen_zeilen,
+    taetigkeit_ids,
+)
+
+
+def test_taetigkeit_ids_werden_zu_zahlen():
+    assert taetigkeit_ids(["2", "5"]) == [2, 5]
+
+
+def test_taetigkeit_ids_ohne_duplikate():
+    assert taetigkeit_ids(["2", "2", "5"]) == [2, 5]
+
+
+def test_taetigkeit_ids_leer():
+    assert taetigkeit_ids([]) == []
+
+
+def test_aussehen_keys_ohne_duplikate():
+    assert aussehen_keys(["typ_a", "typ_b", "typ_a"]) == ["typ_a", "typ_b"]
+
+
+def test_sprachen_zeilen_zwei_sprachen():
+    antworten = {
+        "sprache_1": "82",
+        "sprachkenntnis_1": "3",
+        "sprache_2": "10",
+        "sprachkenntnis_2": "2",
+    }
+    assert sprachen_zeilen(antworten) == [(82, 3), (10, 2)]
+
+
+def test_sprachen_zeilen_nur_erste_sprache():
+    assert sprachen_zeilen({"sprache_1": "82", "sprachkenntnis_1": "3"}) == [(82, 3)]
+
+
+def test_sprachen_zeilen_ohne_level():
+    assert sprachen_zeilen({"sprache_1": "82"}) == [(82, None)]
+
+
+def test_sprachen_zeilen_keine_sprache():
+    assert sprachen_zeilen({}) == []
+
+
+def test_sprachen_doppelt_gleiche_sprache():
+    assert sprachen_doppelt({"sprache_1": "82", "sprache_2": "82"}) is True
+
+
+def test_sprachen_doppelt_verschiedene_sprachen():
+    assert sprachen_doppelt({"sprache_1": "82", "sprache_2": "10"}) is False
+
+
+def test_sprachen_doppelt_nur_eine_sprache():
+    assert sprachen_doppelt({"sprache_1": "82"}) is False
+
+
+def test_social_media_zeilen():
+    wert = [
+        {"plattform": "Instagram", "profilname": "max_test"},
+        {"plattform": "TikTok", "profilname": "maxi_test"},
+    ]
+    assert social_media_zeilen(wert) == [("Instagram", "max_test"), ("TikTok", "maxi_test")]
+
+
+def test_social_media_zeilen_leer():
+    assert social_media_zeilen([]) == []
