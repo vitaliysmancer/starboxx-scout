@@ -90,3 +90,16 @@ def zustimmung_setzen(token: str) -> bool:
             {"token": token},
         )
     return ergebnis.rowcount > 0
+
+
+def profil_loeschen(token: str) -> bool:
+    with engine.begin() as conn:
+        ergebnis = conn.execute(
+            text(
+                "DELETE FROM profil "
+                "WHERE id_session = "
+                "(SELECT id_session FROM sessions WHERE session_token = :token)"
+            ),
+            {"token": token},
+        )
+    return ergebnis.rowcount > 0
