@@ -30,3 +30,23 @@ def einwilligung_setzen(token: str) -> bool:
             {"token": token},
         )
     return ergebnis.rowcount > 0
+
+
+def profil_speichern(token: str, werte: dict) -> bool:
+    with engine.begin() as conn:
+        zeile = conn.execute(
+            text("SELECT id_session FROM sessions WHERE session_token = :token"),
+            {"token": token},
+        ).first()
+        if zeile is None:
+            return False
+        if not werte:
+            return True
+        spalten = list(werte)
+        sql = (
+            f"INSERT INTO profil (id_session, {', '.join(spalten)}) "
+            f"VALUES (:id_session, {', '.join(':' + s for s in spalten)}) "
+            f"ON DUPLICATE KEY UPDATE {', '.join(f'{s} = VALUES({s})' for s in spalten)}"
+        )
+        conn.execute(text(sql), {"id_session": zeile[0], **werte})
+    return True
