@@ -13,10 +13,14 @@ from app.schema import load_schema
 from app.session_db import (
     anmeldung_setzen,
     einwilligung_setzen,
+    profil_loeschen,
     profil_speichern,
     profil_zeile_laden,
     session_anlegen,
+    sitzung_zeile_laden,
+    zustimmung_setzen,
 )
+from app.sitzung import ist_verworfen
 from app.validation import validate_value
 
 app = FastAPI(title="Starboxx Scout")
@@ -65,6 +69,22 @@ def anmeldung(token: str, eingabe: AnmeldungEingabe):
 
 @app.post("/sessions/{token}/antworten")
 def antwort_annehmen(token: str, eingabe: AntwortEingabe):
+    # 1) Sitzungsfelder: liegen in "sessions", nicht in "profil"
+    if eingabe.field_id == "anmeldung_fuer":
+        if not ist_gueltige_anmeldung(eingabe.wert):
+            raise HTTPException(status_code=400, detail="Ungueltiger Wert")
+        if not anmeldung_setzen(token, eingabe.wert):
+            raise HTTPException(status_code=404, detail="Session nicht gefunden")
+        return {"status": "ok"}
+
+    if eingabe.field_id == "zustimmung_eltern_at":
+        if eingabe.wert is not True:
+            raise HTTPException(status_code=400, detail="Zustimmung muss true sein")
+        if not zustimmung_setzen(token):
+            raise HTTPException(status_code=404, detail="Session nicht gefunden")
+        return {"status": "ok"}
+
+    # 2) Profilfelder: validieren
     felder = {f["field_id"]: f for f in dialog_fields(load_schema())}
     feld = felder.get(eingabe.field_id)
     if feld is None:
@@ -75,6 +95,18 @@ def antwort_annehmen(token: str, eingabe: AntwortEingabe):
     werte = profil_werte({eingabe.field_id: eingabe.wert})
     if not werte:
         raise HTTPException(status_code=400, detail="Feld wird noch nicht gespeichert")
+
+    # 3) Regel "verwerfen": vor dem Speichern prüfen
+    profil = profil_zeile_laden(token)
+    sitzung = sitzung_zeile_laden(token)
+    if profil is None or sitzung is None:
+        raise HTTPException(status_code=404, detail="Session nicht gefunden")
+    heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
+    if ist_verworfen(profil, sitzung, eingabe.field_id, eingabe.wert, heute):
+        profil_loeschen(token)
+        return {"fertig": False, "gesperrt": True}
+
+    # 4) Speichern
     if not profil_speichern(token, werte):
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
     return {"status": "ok"}
