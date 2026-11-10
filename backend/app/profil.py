@@ -14,6 +14,8 @@ SPALTEN = {
 
 ID_FELDER = ("haarfarbe", "haarlaenge", "augenfarbe")
 
+FELDER = {spalte: feld for feld, spalte in SPALTEN.items()}
+
 
 def profil_werte(antworten: dict) -> dict:
     ergebnis = {}
@@ -26,4 +28,20 @@ def profil_werte(antworten: dict) -> dict:
         elif feld == "geburtsdatum":
             wert = datetime.strptime(wert, "%d.%m.%Y").date()
         ergebnis[spalte] = wert
+    return ergebnis
+
+
+def antworten_aus_profil(zeile: dict) -> dict:
+    ergebnis = {}
+    for spalte, wert in zeile.items():
+        if spalte not in FELDER:
+            continue
+        if wert is None:
+            continue
+        feld = FELDER[spalte]
+        if feld in ID_FELDER:
+            wert = str(wert)
+        elif feld == "geburtsdatum":
+            wert = wert.strftime("%d.%m.%Y")
+        ergebnis[feld] = wert
     return ergebnis
