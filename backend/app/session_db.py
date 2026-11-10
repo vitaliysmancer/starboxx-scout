@@ -67,3 +67,26 @@ def profil_zeile_laden(token: str) -> dict | None:
     if zeile is None:
         return {}
     return dict(zeile._mapping)
+
+
+def sitzung_zeile_laden(token: str) -> dict | None:
+    with engine.connect() as conn:
+        zeile = conn.execute(
+            text(
+                "SELECT anmeldung_fuer, zustimmung_eltern_at "
+                "FROM sessions WHERE session_token = :token"
+            ),
+            {"token": token},
+        ).first()
+    if zeile is None:
+        return None
+    return dict(zeile._mapping)
+
+
+def zustimmung_setzen(token: str) -> bool:
+    with engine.begin() as conn:
+        ergebnis = conn.execute(
+            text("UPDATE sessions SET zustimmung_eltern_at = NOW() WHERE session_token = :token"),
+            {"token": token},
+        )
+    return ergebnis.rowcount > 0
