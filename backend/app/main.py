@@ -7,13 +7,14 @@ from pydantic import BaseModel
 
 from app.db import check_connection
 from app.dialog import antworten_ergaenzen, dialog_fields, ist_optional, next_field
-from app.profil import profil_werte
+from app.profil import antworten_aus_profil, profil_werte
 from app.regeln import bmi_warnung, ist_gesperrt, ist_gueltige_anmeldung
 from app.schema import load_schema
 from app.session_db import (
     anmeldung_setzen,
     einwilligung_setzen,
     profil_speichern,
+    profil_zeile_laden,
     session_anlegen,
 )
 from app.validation import validate_value
@@ -77,6 +78,14 @@ def antwort_annehmen(token: str, eingabe: AntwortEingabe):
     if not profil_speichern(token, werte):
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
     return {"status": "ok"}
+
+
+@app.get("/sessions/{token}/antworten")
+def antworten_lesen(token: str):
+    zeile = profil_zeile_laden(token)
+    if zeile is None:
+        raise HTTPException(status_code=404, detail="Session nicht gefunden")
+    return {"antworten": antworten_aus_profil(zeile)}
 
 
 @app.post("/dialog/naechste-frage")

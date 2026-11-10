@@ -50,3 +50,20 @@ def profil_speichern(token: str, werte: dict) -> bool:
         )
         conn.execute(text(sql), {"id_session": zeile[0], **werte})
     return True
+
+
+def profil_zeile_laden(token: str) -> dict | None:
+    with engine.connect() as conn:
+        session = conn.execute(
+            text("SELECT id_session FROM sessions WHERE session_token = :token"),
+            {"token": token},
+        ).first()
+        if session is None:
+            return None
+        zeile = conn.execute(
+            text("SELECT * FROM profil WHERE id_session = :id_session"),
+            {"id_session": session[0]},
+        ).first()
+    if zeile is None:
+        return {}
+    return dict(zeile._mapping)
