@@ -15,7 +15,7 @@ def aussehen_keys(wert: list) -> list[str]:
     return ergebnis
 
 
-def sprachen_zeilen(antworten: dict) -> list[tuple[int, int | None]]:
+def sprachen_zeilen(antworten: dict) -> list[tuple[int, int | None, int]]:
     ergebnis = []
     for nummer in ("1", "2"):
         sprache = antworten.get("sprache_" + nummer)
@@ -24,7 +24,7 @@ def sprachen_zeilen(antworten: dict) -> list[tuple[int, int | None]]:
         level = antworten.get("sprachkenntnis_" + nummer)
         if level is not None:
             level = int(level)
-        ergebnis.append((int(sprache), level))
+        ergebnis.append((int(sprache), level, int(nummer)))
     return ergebnis
 
 
@@ -42,9 +42,9 @@ def taetigkeit_antwort(ids: list[int]) -> list[str]:
     return [str(i) for i in ids]
 
 
-def sprachen_antworten(zeilen: list[tuple[int, int | None]]) -> dict:
+def sprachen_antworten(zeilen: list[tuple[int, int | None, int]]) -> dict:
     ergebnis = {}
-    for nummer, (sprache, level) in enumerate(zeilen, start=1):
+    for sprache, level, nummer in zeilen:
         ergebnis["sprache_" + str(nummer)] = str(sprache)
         if level is not None:
             ergebnis["sprachkenntnis_" + str(nummer)] = str(level)

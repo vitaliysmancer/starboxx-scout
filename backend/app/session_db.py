@@ -7,7 +7,7 @@ from app.sessions import neues_token
 MEHRFACH_TABELLEN = {
     "taetigkeit": ("profil_taetigkeit", ("id_beruf",)),
     "aussehen_typ": ("profil_aussehen_typ", ("id_starboxx_aussehen",)),
-    "sprachen": ("profil_sprache", ("id_sprache", "id_sprachlevel")),
+    "sprachen": ("profil_sprache", ("id_sprache", "id_sprachlevel", "reihenfolge")),
     "social_media": ("profil_social_media", ("plattform", "profilname")),
 }
 

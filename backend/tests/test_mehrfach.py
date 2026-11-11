@@ -32,7 +32,7 @@ def test_taetigkeit_antwort():
 
 
 def test_sprachen_antworten_zwei_sprachen():
-    zeilen = [(10, 2), (82, 3)]
+    zeilen = [(10, 2, 1), (82, 3, 2)]
     assert sprachen_antworten(zeilen) == {
         "sprache_1": "10",
         "sprachkenntnis_1": "2",
@@ -42,11 +42,41 @@ def test_sprachen_antworten_zwei_sprachen():
 
 
 def test_sprachen_antworten_ohne_level():
-    assert sprachen_antworten([(82, None)]) == {"sprache_1": "82"}
+    assert sprachen_antworten([(82, None, 1)]) == {"sprache_1": "82"}
 
 
 def test_sprachen_antworten_leer():
     assert sprachen_antworten([]) == {}
+
+
+def test_sprachen_antworten_nutzt_reihenfolge_statt_position():
+    assert sprachen_antworten([(15, 5, 2)]) == {
+        "sprache_2": "15",
+        "sprachkenntnis_2": "5",
+    }
+
+
+def test_sprachen_level_bleibt_bei_seiner_sprache_nach_sortierung_durch_db():
+    antworten = {
+        "sprache_1": "15",
+        "sprachkenntnis_1": "5",
+        "sprache_2": "4",
+        "sprachkenntnis_2": "2",
+    }
+    zeilen = sorted(sprachen_zeilen(antworten))
+    assert sprachen_antworten(zeilen) == antworten
+
+
+def test_sprachen_antworten_unabhaengig_von_der_reihenfolge_der_zeilen():
+    zeilen = [(4, 2, 2), (15, 5, 1)]
+    erwartet = {
+        "sprache_1": "15",
+        "sprachkenntnis_1": "5",
+        "sprache_2": "4",
+        "sprachkenntnis_2": "2",
+    }
+    assert sprachen_antworten(zeilen) == erwartet
+    assert sprachen_antworten(list(reversed(zeilen))) == erwartet
 
 
 def test_social_media_antwort():
@@ -66,15 +96,19 @@ def test_sprachen_zeilen_zwei_sprachen():
         "sprache_2": "10",
         "sprachkenntnis_2": "2",
     }
-    assert sprachen_zeilen(antworten) == [(82, 3), (10, 2)]
+    assert sprachen_zeilen(antworten) == [(82, 3, 1), (10, 2, 2)]
 
 
 def test_sprachen_zeilen_nur_erste_sprache():
-    assert sprachen_zeilen({"sprache_1": "82", "sprachkenntnis_1": "3"}) == [(82, 3)]
+    assert sprachen_zeilen({"sprache_1": "82", "sprachkenntnis_1": "3"}) == [(82, 3, 1)]
+
+
+def test_sprachen_zeilen_nur_zweite_sprache_behaelt_nummer_2():
+    assert sprachen_zeilen({"sprache_2": "15"}) == [(15, None, 2)]
 
 
 def test_sprachen_zeilen_ohne_level():
-    assert sprachen_zeilen({"sprache_1": "82"}) == [(82, None)]
+    assert sprachen_zeilen({"sprache_1": "82"}) == [(82, None, 1)]
 
 
 def test_sprachen_zeilen_keine_sprache():
@@ -124,12 +158,22 @@ def test_antworten_aus_mehrfach_aussehen_typ():
 
 
 def test_antworten_aus_mehrfach_sprachen():
-    daten = {"sprachen": [(10, 2), (82, 3)]}
+    daten = {"sprachen": [(10, 2, 1), (82, 3, 2)]}
     assert antworten_aus_mehrfach(daten) == {
         "sprache_1": "10",
         "sprachkenntnis_1": "2",
         "sprache_2": "82",
         "sprachkenntnis_2": "3",
+    }
+
+
+def test_antworten_aus_mehrfach_sprachen_hoehere_id_zuerst():
+    daten = {"sprachen": [(15, 5, 1), (4, 2, 2)]}
+    assert antworten_aus_mehrfach(daten) == {
+        "sprache_1": "15",
+        "sprachkenntnis_1": "5",
+        "sprache_2": "4",
+        "sprachkenntnis_2": "2",
     }
 
 
