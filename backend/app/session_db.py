@@ -142,3 +142,30 @@ def mehrfach_speichern(token: str, art: str, zeilen: list[tuple]) -> bool:
             )
             conn.execute(text(sql), werte)
     return True
+
+
+def mehrfach_laden(token: str) -> dict | None:
+    with engine.connect() as conn:
+        session = conn.execute(
+            text("SELECT id_session FROM sessions WHERE session_token = :token"),
+            {"token": token},
+        ).first()
+        if session is None:
+            return None
+        profil = conn.execute(
+            text("SELECT id_profil FROM profil WHERE id_session = :id_session"),
+            {"id_session": session[0]},
+        ).first()
+        if profil is None:
+            return {}
+        ergebnis = {}
+        for art, (tabelle, spalten) in MEHRFACH_TABELLEN.items():
+            zeilen = conn.execute(
+                text(
+                    f"SELECT {', '.join(spalten)} FROM {tabelle} "
+                    f"WHERE id_profil = :id_profil ORDER BY {spalten[0]}"
+                ),
+                {"id_profil": profil[0]},
+            ).all()
+            ergebnis[art] = [tuple(zeile) for zeile in zeilen]
+    return ergebnis
