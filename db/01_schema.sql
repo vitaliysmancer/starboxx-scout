@@ -160,6 +160,7 @@ CREATE TABLE profil_sprache (
     id_profil       INT(11)  NOT NULL,
     id_sprache      INT(11)  NOT NULL,
     id_sprachlevel  INT(11)   NULL,
+    reihenfolge     TINYINT UNSIGNED  NOT NULL DEFAULT 1,
     PRIMARY KEY (id_profil,id_sprache ),
     CONSTRAINT fk_profil_sprache_profil FOREIGN KEY (id_profil)
         REFERENCES profil (id_profil) ON DELETE CASCADE,
