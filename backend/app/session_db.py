@@ -169,3 +169,39 @@ def mehrfach_laden(token: str) -> dict | None:
             ).all()
             ergebnis[art] = [tuple(zeile) for zeile in zeilen]
     return ergebnis
+
+
+def nachricht_speichern(token: str, rolle: str, inhalt: str) -> bool:
+    with engine.begin() as conn:
+        session = conn.execute(
+            text("SELECT id_session FROM sessions WHERE session_token = :token"),
+            {"token": token},
+        ).first()
+        if session is None:
+            return False
+        conn.execute(
+            text(
+                "INSERT INTO messages (id_session, rolle, inhalt) "
+                "VALUES (:id_session, :rolle, :inhalt)"
+            ),
+            {"id_session": session[0], "rolle": rolle, "inhalt": inhalt},
+        )
+    return True
+
+
+def nachrichten_laden(token: str) -> list[tuple] | None:
+    with engine.connect() as conn:
+        session = conn.execute(
+            text("SELECT id_session FROM sessions WHERE session_token = :token"),
+            {"token": token},
+        ).first()
+        if session is None:
+            return None
+        zeilen = conn.execute(
+            text(
+                "SELECT rolle, inhalt FROM messages "
+                "WHERE id_session = :id_session ORDER BY id_messages"
+            ),
+            {"id_session": session[0]},
+        ).all()
+    return [tuple(zeile) for zeile in zeilen]
