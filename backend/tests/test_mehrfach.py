@@ -1,8 +1,11 @@
 from app.mehrfach import (
     aussehen_keys,
+    social_media_antwort,
     social_media_zeilen,
+    sprachen_antworten,
     sprachen_doppelt,
     sprachen_zeilen,
+    taetigkeit_antwort,
     taetigkeit_ids,
 )
 
@@ -21,6 +24,38 @@ def test_taetigkeit_ids_leer():
 
 def test_aussehen_keys_ohne_duplikate():
     assert aussehen_keys(["typ_a", "typ_b", "typ_a"]) == ["typ_a", "typ_b"]
+
+
+def test_taetigkeit_antwort():
+    assert taetigkeit_antwort([2, 5]) == ["2", "5"]
+
+
+def test_sprachen_antworten_zwei_sprachen():
+    zeilen = [(10, 2), (82, 3)]
+    assert sprachen_antworten(zeilen) == {
+        "sprache_1": "10",
+        "sprachkenntnis_1": "2",
+        "sprache_2": "82",
+        "sprachkenntnis_2": "3",
+    }
+
+
+def test_sprachen_antworten_ohne_level():
+    assert sprachen_antworten([(82, None)]) == {"sprache_1": "82"}
+
+
+def test_sprachen_antworten_leer():
+    assert sprachen_antworten([]) == {}
+
+
+def test_social_media_antwort():
+    assert social_media_antwort([("Instagram", "max_test")]) == [
+        {"plattform": "Instagram", "profilname": "max_test"}
+    ]
+
+
+def test_social_media_antwort_leer():
+    assert social_media_antwort([]) == []
 
 
 def test_sprachen_zeilen_zwei_sprachen():

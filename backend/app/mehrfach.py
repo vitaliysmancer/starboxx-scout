@@ -36,3 +36,20 @@ def sprachen_doppelt(antworten: dict) -> bool:
 
 def social_media_zeilen(wert: list) -> list[tuple[str, str]]:
     return [(eintrag["plattform"], eintrag["profilname"]) for eintrag in wert]
+
+
+def taetigkeit_antwort(ids: list[int]) -> list[str]:
+    return [str(i) for i in ids]
+
+
+def sprachen_antworten(zeilen: list[tuple[int, int | None]]) -> dict:
+    ergebnis = {}
+    for nummer, (sprache, level) in enumerate(zeilen, start=1):
+        ergebnis["sprache_" + str(nummer)] = str(sprache)
+        if level is not None:
+            ergebnis["sprachkenntnis_" + str(nummer)] = str(level)
+    return ergebnis
+
+
+def social_media_antwort(zeilen: list[tuple[str, str]]) -> list[dict]:
+    return [{"plattform": plattform, "profilname": profilname} for plattform, profilname in zeilen]
