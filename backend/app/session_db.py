@@ -4,6 +4,14 @@ from app.db import engine
 from app.sessions import neues_token
 
 
+MEHRFACH_TABELLEN = {
+    "taetigkeit": ("profil_taetigkeit", ("id_beruf",)),
+    "aussehen_typ": ("profil_aussehen_typ", ("id_starboxx_aussehen",)),
+    "sprachen": ("profil_sprache", ("id_sprache", "id_sprachlevel")),
+    "social_media": ("profil_social_media", ("plattform", "profilname")),
+}
+
+
 def session_anlegen() -> str:
     token = neues_token()
     with engine.begin() as conn:
@@ -103,3 +111,34 @@ def profil_loeschen(token: str) -> bool:
             {"token": token},
         )
     return ergebnis.rowcount > 0
+
+
+def mehrfach_speichern(token: str, art: str, zeilen: list[tuple]) -> bool:
+    tabelle, spalten = MEHRFACH_TABELLEN[art]
+    with engine.begin() as conn:
+        session = conn.execute(
+            text("SELECT id_session FROM sessions WHERE session_token = :token"),
+            {"token": token},
+        ).first()
+        if session is None:
+            return False
+        conn.execute(
+            text("INSERT IGNORE INTO profil (id_session) VALUES (:id_session)"),
+            {"id_session": session[0]},
+        )
+        id_profil = conn.execute(
+            text("SELECT id_profil FROM profil WHERE id_session = :id_session"),
+            {"id_session": session[0]},
+        ).scalar()
+        conn.execute(
+            text(f"DELETE FROM {tabelle} WHERE id_profil = :id_profil"),
+            {"id_profil": id_profil},
+        )
+        for zeile in zeilen:
+            werte = {"id_profil": id_profil, **dict(zip(spalten, zeile))}
+            sql = (
+                f"INSERT INTO {tabelle} (id_profil, {', '.join(spalten)}) "
+                f"VALUES (:id_profil, {', '.join(':' + s for s in spalten)})"
+            )
+            conn.execute(text(sql), werte)
+    return True
