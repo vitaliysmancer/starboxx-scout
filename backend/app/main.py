@@ -7,7 +7,12 @@ from pydantic import BaseModel
 
 from app.db import check_connection
 from app.dialog import antworten_ergaenzen, dialog_fields, ist_optional, next_field
-from app.mehrfach import antworten_aus_mehrfach
+from app.mehrfach import (
+    antworten_aus_mehrfach,
+    aussehen_keys,
+    social_media_zeilen,
+    taetigkeit_ids,
+)
 from app.profil import antworten_aus_profil, profil_werte
 from app.regeln import bmi_warnung, ist_gesperrt, ist_gueltige_anmeldung
 from app.schema import load_schema
@@ -15,6 +20,7 @@ from app.session_db import (
     anmeldung_setzen,
     einwilligung_setzen,
     mehrfach_laden,
+    mehrfach_speichern,
     profil_loeschen,
     profil_speichern,
     profil_zeile_laden,
@@ -94,6 +100,25 @@ def antwort_annehmen(token: str, eingabe: AntwortEingabe):
     fehler = validate_value(feld, eingabe.wert)
     if fehler:
         raise HTTPException(status_code=400, detail=fehler)
+
+    # 2b) Mehrfachfelder: eigene Tabellen, die ganze Liste wird ersetzt
+    if eingabe.field_id == "taetigkeit":
+        art = "taetigkeit"
+        zeilen = [(i,) for i in taetigkeit_ids(eingabe.wert)]
+    elif eingabe.field_id == "aussehen_typ":
+        art = "aussehen_typ"
+        zeilen = [(k,) for k in aussehen_keys(eingabe.wert)]
+    elif eingabe.field_id == "social_media":
+        art = "social_media"
+        zeilen = social_media_zeilen(eingabe.wert)
+    else:
+        art = None
+    if art is not None:
+        if not mehrfach_speichern(token, art, zeilen):
+            raise HTTPException(status_code=404, detail="Session nicht gefunden")
+        return {"status": "ok"}
+
+    # 2c) Einfache Profilfelder
     werte = profil_werte({eingabe.field_id: eingabe.wert})
     if not werte:
         raise HTTPException(status_code=400, detail="Feld wird noch nicht gespeichert")
