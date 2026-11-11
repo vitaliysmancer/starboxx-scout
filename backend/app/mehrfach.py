@@ -1,3 +1,7 @@
+SPRACH_PLATZHALTER_ID = 1
+SOCIAL_MEDIA_MAX_LAENGE = 255
+
+
 def taetigkeit_ids(wert: list) -> list[int]:
     ergebnis = []
     for eintrag in wert:
@@ -32,6 +36,28 @@ def sprachen_doppelt(antworten: dict) -> bool:
     erste = antworten.get("sprache_1")
     zweite = antworten.get("sprache_2")
     return erste is not None and erste == zweite
+
+
+def ist_sprach_platzhalter(wert) -> bool:
+    try:
+        return int(wert) == SPRACH_PLATZHALTER_ID
+    except (TypeError, ValueError):
+        return False
+
+
+def social_media_fehler(wert) -> str | None:
+    if not isinstance(wert, list):
+        return "Social Media muss eine Liste sein"
+    for eintrag in wert:
+        if not isinstance(eintrag, dict):
+            return "Ungueltiger Eintrag"
+        for schluessel in ("plattform", "profilname"):
+            text = eintrag.get(schluessel)
+            if not isinstance(text, str) or not text.strip():
+                return "Plattform und Profilname muessen Text sein"
+            if len(text) > SOCIAL_MEDIA_MAX_LAENGE:
+                return "Text ist zu lang"
+    return None
 
 
 def social_media_zeilen(wert: list) -> list[tuple[str, str]]:

@@ -11,6 +11,8 @@ from app.dialog import antworten_ergaenzen, dialog_fields, ist_optional, next_fi
 from app.mehrfach import (
     antworten_aus_mehrfach,
     aussehen_keys,
+    ist_sprach_platzhalter,
+    social_media_fehler,
     social_media_zeilen,
     sprachen_doppelt,
     sprachen_zeilen,
@@ -102,6 +104,13 @@ def antwort_annehmen(token: str, eingabe: AntwortEingabe):
     feld = felder.get(eingabe.field_id)
     if feld is None:
         raise HTTPException(status_code=400, detail="Unbekanntes Feld")
+
+    # NEU: Form von Social Media pruefen, bevor irgendetwas darauf zugreift
+    if eingabe.field_id == "social_media":
+        form_fehler = social_media_fehler(eingabe.wert)
+        if form_fehler:
+            raise HTTPException(status_code=400, detail=form_fehler)
+
     fehler = validate_value(feld, eingabe.wert)
     if fehler:
         raise HTTPException(status_code=400, detail=fehler)
@@ -117,6 +126,9 @@ def antwort_annehmen(token: str, eingabe: AntwortEingabe):
         art = "social_media"
         zeilen = social_media_zeilen(eingabe.wert)
     elif eingabe.field_id in SPRACH_FELDER:
+        # NEU: die Platzhalter-Sprache "Bitte waehlen" ist keine Antwort
+        if eingabe.field_id in ("sprache_1", "sprache_2") and ist_sprach_platzhalter(eingabe.wert):
+            raise HTTPException(status_code=400, detail="Bitte eine Sprache waehlen")
         daten = mehrfach_laden(token)
         if daten is None:
             raise HTTPException(status_code=404, detail="Session nicht gefunden")
@@ -159,7 +171,12 @@ def antwort_annehmen(token: str, eingabe: AntwortEingabe):
         return {"fertig": False, "gesperrt": True}
 
     # 4) Speichern
-    if not profil_speichern(token, werte):
+    # NEU: ungueltige IDs (Fremdschluessel) ergeben 400 statt eines Serverfehlers
+    try:
+        gespeichert = profil_speichern(token, werte)
+    except IntegrityError:
+        raise HTTPException(status_code=400, detail="Ungueltige Auswahl")
+    if not gespeichert:
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
     return {"status": "ok"}
 

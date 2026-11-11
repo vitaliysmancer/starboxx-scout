@@ -1,7 +1,9 @@
 from app.mehrfach import (
     antworten_aus_mehrfach,
     aussehen_keys,
+    ist_sprach_platzhalter,
     social_media_antwort,
+    social_media_fehler,
     social_media_zeilen,
     sprachen_antworten,
     sprachen_doppelt,
@@ -182,3 +184,57 @@ def test_antworten_aus_mehrfach_social_media():
     assert antworten_aus_mehrfach(daten) == {
         "social_media": [{"plattform": "Instagram", "profilname": "max_test"}]
     }
+
+
+def test_sprach_platzhalter_als_text():
+    assert ist_sprach_platzhalter("1") is True
+
+
+def test_sprach_platzhalter_als_zahl():
+    assert ist_sprach_platzhalter(1) is True
+
+
+def test_echte_sprache_ist_kein_platzhalter():
+    assert ist_sprach_platzhalter("15") is False
+
+
+def test_kein_platzhalter_bei_text_und_none():
+    assert ist_sprach_platzhalter("abc") is False
+    assert ist_sprach_platzhalter(None) is False
+
+
+def test_social_media_fehler_gueltig():
+    wert = [{"plattform": "Instagram", "profilname": "max_test"}]
+    assert social_media_fehler(wert) is None
+
+
+def test_social_media_fehler_leere_liste_ist_erlaubt():
+    assert social_media_fehler([]) is None
+
+
+def test_social_media_fehler_keine_liste():
+    assert social_media_fehler("Instagram") is not None
+    assert social_media_fehler({"plattform": "Instagram", "profilname": "x"}) is not None
+
+
+def test_social_media_fehler_eintrag_kein_dict():
+    assert social_media_fehler(["Instagram"]) is not None
+
+
+def test_social_media_fehler_fehlender_profilname():
+    assert social_media_fehler([{"plattform": "Instagram"}]) is not None
+
+
+def test_social_media_fehler_leerer_text():
+    wert = [{"plattform": "  ", "profilname": "max_test"}]
+    assert social_media_fehler(wert) is not None
+
+
+def test_social_media_fehler_kein_text():
+    wert = [{"plattform": "Instagram", "profilname": 123}]
+    assert social_media_fehler(wert) is not None
+
+
+def test_social_media_fehler_zu_lang():
+    wert = [{"plattform": "Instagram", "profilname": "x" * 256}]
+    assert social_media_fehler(wert) is not None
