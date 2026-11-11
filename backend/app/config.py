@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     mariadb_password: str
     db_host: str = "127.0.0.1"
     db_port: int = 3307
+    llm_anbieter: str = "mock"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-flash-latest"
 

@@ -6,9 +6,10 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.exc import IntegrityError
 
+from app.config import settings
 from app.db import check_connection
 from app.dialog import antworten_ergaenzen, dialog_fields, ist_optional, next_field
-from app.llm import get_llm
+from app.llm import LLMFehler, get_llm
 from app.mehrfach import (
     antworten_aus_mehrfach,
     aussehen_keys,
@@ -44,7 +45,7 @@ app = FastAPI(title="Starboxx Scout")
 
 SPRACH_FELDER = ("sprache_1", "sprachkenntnis_1", "sprache_2", "sprachkenntnis_2")
 MODELL_MAX_ZEICHEN = 12000
-llm = get_llm("mock")
+llm = get_llm(settings.llm_anbieter)
 
 
 class NaechsteFrageEingabe(BaseModel):
@@ -209,7 +210,10 @@ def nachricht_annehmen(token: str, eingabe: NachrichtEingabe):
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
     zeilen = nachrichten_laden(token)
     verlauf = verlauf_fuer_modell(zeilen, MODELL_MAX_ZEICHEN)
-    antwort = llm.antwort_erzeugen(verlauf)
+    try:
+        antwort = llm.antwort_erzeugen(verlauf)
+    except LLMFehler:
+        raise HTTPException(status_code=502, detail="KI nicht erreichbar")
     nachricht_speichern(token, "assistant", antwort)
     return {"antwort": antwort}
 

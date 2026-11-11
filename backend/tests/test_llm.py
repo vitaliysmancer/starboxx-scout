@@ -1,6 +1,6 @@
 import pytest
 
-from app.llm import MockLLM, get_llm
+from app.llm import LLMFehler, MockLLM, get_llm
 
 VERLAUF = [{"role": "user", "content": "Hallo"}]
 
@@ -40,3 +40,21 @@ def test_get_llm_mock():
 def test_get_llm_unbekannter_anbieter():
     with pytest.raises(ValueError):
         get_llm("gibt-es-nicht")
+
+
+def test_get_llm_ignoriert_gross_und_leerzeichen():
+    assert isinstance(get_llm("  Mock "), MockLLM)
+
+
+def test_get_llm_leer_ist_mock():
+    assert isinstance(get_llm(""), MockLLM)
+
+
+def test_mock_ausfall_wirft_llmfehler():
+    llm = MockLLM(ausfall=True)
+    with pytest.raises(LLMFehler):
+        llm.antwort_erzeugen(VERLAUF)
+
+
+def test_llmfehler_ist_eine_exception():
+    assert issubclass(LLMFehler, Exception)
