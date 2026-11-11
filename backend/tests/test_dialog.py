@@ -8,6 +8,10 @@ KONFEKTION = {
     "ask_if": {"field": "taetigkeit", "contains_any": ["3", "4"]},
 }
 TAETIGKEIT = {"field_id": "taetigkeit", "type": "multi_choice"}
+ZUSTIMMUNG_FELD = {
+    "field_id": "zustimmung_eltern_at",
+    "ask_if": {"anmeldung_fuer": ["selbst", "andere"], "person_ab_18": False},
+}
 HEUTE = date(2026, 11, 7)
 
 
@@ -119,3 +123,23 @@ def test_ergaenzen_veraendert_original_nicht():
 def test_ergaenzen_ungueltiges_datum():
     ergebnis = antworten_ergaenzen({"geburtsdatum": "kein datum"}, HEUTE)
     assert "person_ab_18" not in ergebnis
+
+
+def test_zustimmung_wird_bei_selbst_minderjaehrig_gefragt():
+    antworten = {"anmeldung_fuer": "selbst", "person_ab_18": False}
+    assert is_applicable(ZUSTIMMUNG_FELD, antworten) is True
+
+
+def test_zustimmung_wird_bei_andere_minderjaehrig_gefragt():
+    antworten = {"anmeldung_fuer": "andere", "person_ab_18": False}
+    assert is_applicable(ZUSTIMMUNG_FELD, antworten) is True
+
+
+def test_zustimmung_wird_bei_kind_nicht_gefragt():
+    antworten = {"anmeldung_fuer": "kind", "person_ab_18": False}
+    assert is_applicable(ZUSTIMMUNG_FELD, antworten) is False
+
+
+def test_zustimmung_wird_bei_andere_volljaehrig_nicht_gefragt():
+    antworten = {"anmeldung_fuer": "andere", "person_ab_18": True}
+    assert is_applicable(ZUSTIMMUNG_FELD, antworten) is False

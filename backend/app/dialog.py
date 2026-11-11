@@ -3,11 +3,17 @@ from datetime import date, datetime
 from app.alter import ist_ab_18
 
 
+def _passt(wert, erwartet) -> bool:
+    if isinstance(erwartet, list):
+        return wert in erwartet
+    return wert == erwartet
+
+
 def _bedingung_erfuellt(bedingung: dict, antworten: dict) -> bool:
     if "field" in bedingung:
         antwort = antworten.get(bedingung["field"], [])
         return any(wert in antwort for wert in bedingung["contains_any"])
-    return all(antworten.get(feld) == erwartet for feld, erwartet in bedingung.items())
+    return all(_passt(antworten.get(feld), erwartet) for feld, erwartet in bedingung.items())
 
 
 def dialog_fields(schema: dict) -> list:
