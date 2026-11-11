@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from sqlalchemy.exc import IntegrityError
 
 from app.db import check_connection
 from app.dialog import antworten_ergaenzen, dialog_fields, ist_optional, next_field
@@ -11,6 +12,8 @@ from app.mehrfach import (
     antworten_aus_mehrfach,
     aussehen_keys,
     social_media_zeilen,
+    sprachen_doppelt,
+    sprachen_zeilen,
     taetigkeit_ids,
 )
 from app.profil import antworten_aus_profil, profil_werte
@@ -32,6 +35,8 @@ from app.sitzung import ist_verworfen
 from app.validation import validate_value
 
 app = FastAPI(title="Starboxx Scout")
+
+SPRACH_FELDER = ("sprache_1", "sprachkenntnis_1", "sprache_2", "sprachkenntnis_2")
 
 
 class NaechsteFrageEingabe(BaseModel):
@@ -111,10 +116,30 @@ def antwort_annehmen(token: str, eingabe: AntwortEingabe):
     elif eingabe.field_id == "social_media":
         art = "social_media"
         zeilen = social_media_zeilen(eingabe.wert)
+    elif eingabe.field_id in SPRACH_FELDER:
+        daten = mehrfach_laden(token)
+        if daten is None:
+            raise HTTPException(status_code=404, detail="Session nicht gefunden")
+        antworten = antworten_aus_mehrfach(daten)
+        antworten[eingabe.field_id] = str(eingabe.wert)
+        nummer = eingabe.field_id[-1]
+        if eingabe.field_id.startswith("sprachkenntnis_") and ("sprache_" + nummer) not in antworten:
+            raise HTTPException(status_code=400, detail="Zuerst die Sprache angeben")
+        if sprachen_doppelt(antworten):
+            raise HTTPException(status_code=400, detail="Zwei Sprachen duerfen nicht gleich sein")
+        try:
+            zeilen = sprachen_zeilen(antworten)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Ungueltiger Wert")
+        art = "sprachen"
     else:
         art = None
     if art is not None:
-        if not mehrfach_speichern(token, art, zeilen):
+        try:
+            gespeichert = mehrfach_speichern(token, art, zeilen)
+        except IntegrityError:
+            raise HTTPException(status_code=400, detail="Ungueltige Auswahl")
+        if not gespeichert:
             raise HTTPException(status_code=404, detail="Session nicht gefunden")
         return {"status": "ok"}
 
