@@ -53,3 +53,16 @@ def sprachen_antworten(zeilen: list[tuple[int, int | None]]) -> dict:
 
 def social_media_antwort(zeilen: list[tuple[str, str]]) -> list[dict]:
     return [{"plattform": plattform, "profilname": profilname} for plattform, profilname in zeilen]
+
+
+def antworten_aus_mehrfach(daten: dict) -> dict:
+    ergebnis = {}
+    if daten.get("taetigkeit"):
+        ergebnis["taetigkeit"] = taetigkeit_antwort([zeile[0] for zeile in daten["taetigkeit"]])
+    if daten.get("aussehen_typ"):
+        ergebnis["aussehen_typ"] = [zeile[0] for zeile in daten["aussehen_typ"]]
+    if daten.get("sprachen"):
+        ergebnis.update(sprachen_antworten(daten["sprachen"]))
+    if daten.get("social_media"):
+        ergebnis["social_media"] = social_media_antwort(daten["social_media"])
+    return ergebnis

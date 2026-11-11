@@ -1,4 +1,5 @@
 from app.mehrfach import (
+    antworten_aus_mehrfach,
     aussehen_keys,
     social_media_antwort,
     social_media_zeilen,
@@ -102,3 +103,38 @@ def test_social_media_zeilen():
 
 def test_social_media_zeilen_leer():
     assert social_media_zeilen([]) == []
+
+
+def test_antworten_aus_mehrfach_leer():
+    assert antworten_aus_mehrfach({}) == {}
+
+
+def test_antworten_aus_mehrfach_leere_listen():
+    daten = {"taetigkeit": [], "aussehen_typ": [], "sprachen": [], "social_media": []}
+    assert antworten_aus_mehrfach(daten) == {}
+
+
+def test_antworten_aus_mehrfach_taetigkeit():
+    assert antworten_aus_mehrfach({"taetigkeit": [(2,), (5,)]}) == {"taetigkeit": ["2", "5"]}
+
+
+def test_antworten_aus_mehrfach_aussehen_typ():
+    daten = {"aussehen_typ": [("typ_a",), ("typ_b",)]}
+    assert antworten_aus_mehrfach(daten) == {"aussehen_typ": ["typ_a", "typ_b"]}
+
+
+def test_antworten_aus_mehrfach_sprachen():
+    daten = {"sprachen": [(10, 2), (82, 3)]}
+    assert antworten_aus_mehrfach(daten) == {
+        "sprache_1": "10",
+        "sprachkenntnis_1": "2",
+        "sprache_2": "82",
+        "sprachkenntnis_2": "3",
+    }
+
+
+def test_antworten_aus_mehrfach_social_media():
+    daten = {"social_media": [("Instagram", "max_test")]}
+    assert antworten_aus_mehrfach(daten) == {
+        "social_media": [{"plattform": "Instagram", "profilname": "max_test"}]
+    }
