@@ -7,12 +7,14 @@ from pydantic import BaseModel
 
 from app.db import check_connection
 from app.dialog import antworten_ergaenzen, dialog_fields, ist_optional, next_field
+from app.mehrfach import antworten_aus_mehrfach
 from app.profil import antworten_aus_profil, profil_werte
 from app.regeln import bmi_warnung, ist_gesperrt, ist_gueltige_anmeldung
 from app.schema import load_schema
 from app.session_db import (
     anmeldung_setzen,
     einwilligung_setzen,
+    mehrfach_laden,
     profil_loeschen,
     profil_speichern,
     profil_zeile_laden,
@@ -96,7 +98,7 @@ def antwort_annehmen(token: str, eingabe: AntwortEingabe):
     if not werte:
         raise HTTPException(status_code=400, detail="Feld wird noch nicht gespeichert")
 
-    # 3) Regel "verwerfen": vor dem Speichern prüfen
+    # 3) Regel "verwerfen": vor dem Speichern pruefen
     profil = profil_zeile_laden(token)
     sitzung = sitzung_zeile_laden(token)
     if profil is None or sitzung is None:
@@ -117,7 +119,9 @@ def antworten_lesen(token: str):
     zeile = profil_zeile_laden(token)
     if zeile is None:
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
-    return {"antworten": antworten_aus_profil(zeile)}
+    antworten = antworten_aus_profil(zeile)
+    antworten.update(antworten_aus_mehrfach(mehrfach_laden(token)))
+    return {"antworten": antworten}
 
 
 @app.post("/dialog/naechste-frage")
