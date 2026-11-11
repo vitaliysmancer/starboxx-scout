@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.db import check_connection
 from app.dialog import antworten_ergaenzen, dialog_fields, ist_optional, next_field
+from app.llm import get_llm
 from app.mehrfach import (
     antworten_aus_mehrfach,
     aussehen_keys,
@@ -18,6 +19,7 @@ from app.mehrfach import (
     sprachen_zeilen,
     taetigkeit_ids,
 )
+from app.nachrichten import nachricht_fehler, verlauf_fuer_modell
 from app.profil import antworten_aus_profil, profil_werte
 from app.regeln import bmi_warnung, ist_gesperrt, ist_gueltige_anmeldung
 from app.schema import load_schema
@@ -26,6 +28,8 @@ from app.session_db import (
     einwilligung_setzen,
     mehrfach_laden,
     mehrfach_speichern,
+    nachricht_speichern,
+    nachrichten_laden,
     profil_loeschen,
     profil_speichern,
     profil_zeile_laden,
@@ -39,6 +43,8 @@ from app.validation import validate_value
 app = FastAPI(title="Starboxx Scout")
 
 SPRACH_FELDER = ("sprache_1", "sprachkenntnis_1", "sprache_2", "sprachkenntnis_2")
+MODELL_MAX_ZEICHEN = 12000
+llm = get_llm("mock")
 
 
 class NaechsteFrageEingabe(BaseModel):
@@ -52,6 +58,10 @@ class AnmeldungEingabe(BaseModel):
 class AntwortEingabe(BaseModel):
     field_id: str
     wert: Any
+
+
+class NachrichtEingabe(BaseModel):
+    inhalt: str
 
 
 @app.get("/health")
@@ -105,7 +115,7 @@ def antwort_annehmen(token: str, eingabe: AntwortEingabe):
     if feld is None:
         raise HTTPException(status_code=400, detail="Unbekanntes Feld")
 
-    # NEU: Form von Social Media pruefen, bevor irgendetwas darauf zugreift
+    # Form von Social Media pruefen, bevor irgendetwas darauf zugreift
     if eingabe.field_id == "social_media":
         form_fehler = social_media_fehler(eingabe.wert)
         if form_fehler:
@@ -126,7 +136,7 @@ def antwort_annehmen(token: str, eingabe: AntwortEingabe):
         art = "social_media"
         zeilen = social_media_zeilen(eingabe.wert)
     elif eingabe.field_id in SPRACH_FELDER:
-        # NEU: die Platzhalter-Sprache "Bitte waehlen" ist keine Antwort
+        # die Platzhalter-Sprache "Bitte waehlen" ist keine Antwort
         if eingabe.field_id in ("sprache_1", "sprache_2") and ist_sprach_platzhalter(eingabe.wert):
             raise HTTPException(status_code=400, detail="Bitte eine Sprache waehlen")
         daten = mehrfach_laden(token)
@@ -170,8 +180,7 @@ def antwort_annehmen(token: str, eingabe: AntwortEingabe):
         profil_loeschen(token)
         return {"fertig": False, "gesperrt": True}
 
-    # 4) Speichern
-    # NEU: ungueltige IDs (Fremdschluessel) ergeben 400 statt eines Serverfehlers
+    # 4) Speichern (ungueltige IDs / Fremdschluessel ergeben 400 statt Serverfehler)
     try:
         gespeichert = profil_speichern(token, werte)
     except IntegrityError:
@@ -189,6 +198,28 @@ def antworten_lesen(token: str):
     antworten = antworten_aus_profil(zeile)
     antworten.update(antworten_aus_mehrfach(mehrfach_laden(token)))
     return {"antworten": antworten}
+
+
+@app.post("/sessions/{token}/messages")
+def nachricht_annehmen(token: str, eingabe: NachrichtEingabe):
+    fehler = nachricht_fehler("user", eingabe.inhalt)
+    if fehler:
+        raise HTTPException(status_code=400, detail=fehler)
+    if not nachricht_speichern(token, "user", eingabe.inhalt):
+        raise HTTPException(status_code=404, detail="Session nicht gefunden")
+    zeilen = nachrichten_laden(token)
+    verlauf = verlauf_fuer_modell(zeilen, MODELL_MAX_ZEICHEN)
+    antwort = llm.antwort_erzeugen(verlauf)
+    nachricht_speichern(token, "assistant", antwort)
+    return {"antwort": antwort}
+
+
+@app.get("/sessions/{token}/messages")
+def nachrichten_lesen(token: str):
+    zeilen = nachrichten_laden(token)
+    if zeilen is None:
+        raise HTTPException(status_code=404, detail="Session nicht gefunden")
+    return {"nachrichten": [{"rolle": rolle, "inhalt": inhalt} for rolle, inhalt in zeilen]}
 
 
 @app.post("/dialog/naechste-frage")
