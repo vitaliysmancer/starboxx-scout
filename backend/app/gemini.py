@@ -73,7 +73,7 @@ class GeminiLLM:
         self.sende = sende
         self.budget_limit = budget_limit
 
-    def antwort_erzeugen(self, verlauf: Verlauf) -> str:
+    def antwort_erzeugen(self, verlauf: Verlauf, systemanweisung: str | None = None) -> str:
         contents = verlauf_zu_contents(verlauf)
         if budget_aufgebraucht(self.summe_laden(), self.budget_limit):
             raise BudgetFehler("Kostenlimit erreicht")
@@ -83,6 +83,8 @@ class GeminiLLM:
             "contents": contents,
             "generationConfig": {"maxOutputTokens": MAX_AUSGABE_TOKENS},
         }
+        if systemanweisung:
+            body["system_instruction"] = {"parts": [{"text": systemanweisung}]}
         antwort = self.sende(url, header, body)
         eingabe, ausgabe = nutzung_aus_antwort(antwort)
         self.nutzung_speichern(self.modell, eingabe, ausgabe, kosten(eingabe, ausgabe))

@@ -63,3 +63,15 @@ def test_llmfehler_ist_eine_exception():
 def test_get_llm_gemini_ohne_schluessel_ist_fehler():
     with pytest.raises(ValueError, match="GEMINI_API_KEY"):
         get_llm(" Gemini ")
+
+
+def test_mock_merkt_sich_die_systemanweisung():
+    llm = MockLLM(["A"])
+    llm.antwort_erzeugen(VERLAUF, "Sei freundlich.")
+    assert llm.anweisungen == ["Sei freundlich."]
+
+
+def test_mock_ohne_systemanweisung_speichert_none():
+    llm = MockLLM(["A"])
+    llm.antwort_erzeugen(VERLAUF)
+    assert llm.anweisungen == [None]

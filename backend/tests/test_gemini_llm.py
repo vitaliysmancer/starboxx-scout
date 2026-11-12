@@ -93,3 +93,29 @@ def test_antwort_ohne_text_wird_trotzdem_abgerechnet():
     with pytest.raises(LLMFehler):
         llm.antwort_erzeugen(VERLAUF)
     assert gespeichert == [("test-modell", 4, 5, kosten(4, 5))]
+
+
+def test_systemanweisung_kommt_in_den_body():
+    gesehen = {}
+
+    def sende(url, header, body):
+        gesehen["body"] = body
+        return ANTWORT
+
+    llm, _ = baue(sende)
+    llm.antwort_erzeugen(VERLAUF, "Sei freundlich.")
+    assert gesehen["body"]["system_instruction"] == {
+        "parts": [{"text": "Sei freundlich."}]
+    }
+
+
+def test_ohne_systemanweisung_kein_feld_im_body():
+    gesehen = {}
+
+    def sende(url, header, body):
+        gesehen["body"] = body
+        return ANTWORT
+
+    llm, _ = baue(sende)
+    llm.antwort_erzeugen(VERLAUF)
+    assert "system_instruction" not in gesehen["body"]
