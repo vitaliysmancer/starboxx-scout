@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.exc import IntegrityError
 
+from app.anweisung import anweisung_fuer_antworten
 from app.config import settings
 from app.db import check_connection
 from app.dialog import antworten_ergaenzen, dialog_fields, ist_optional, next_field
@@ -210,8 +211,16 @@ def nachricht_annehmen(token: str, eingabe: NachrichtEingabe):
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
     zeilen = nachrichten_laden(token)
     verlauf = verlauf_fuer_modell(zeilen, MODELL_MAX_ZEICHEN)
+
+    # Systemanweisung: der Code bestimmt die nächste Frage, die KI formuliert sie nur
+    zeile = profil_zeile_laden(token)
+    antworten = antworten_aus_profil(zeile) if zeile is not None else {}
+    antworten.update(antworten_aus_mehrfach(mehrfach_laden(token)))
+    heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
+    anweisung = anweisung_fuer_antworten(dialog_fields(load_schema()), antworten, heute)
+
     try:
-        antwort = llm.antwort_erzeugen(verlauf)
+        antwort = llm.antwort_erzeugen(verlauf, anweisung)
     except BudgetFehler:
         raise HTTPException(status_code=503, detail="Budget aufgebraucht")
     except LLMFehler:
