@@ -3,29 +3,33 @@ from app.anweisung import systemanweisung_bauen
 FELD = {"field_id": "haarfarbe", "label_de": "Welche Haarfarbe hast du?"}
 
 
-def test_rolle_und_regeln_sind_immer_dabei():
-    text = systemanweisung_bauen(FELD).lower()
-    assert "starboxx" in text
-    assert "keine ratschläge" in text
+def test_rolle_und_regeln_sind_immer_drin():
+    text = systemanweisung_bauen(FELD)
+    assert "starboxx" in text.lower()
+    assert "keine ratschläge" in text.lower()
 
 
-def test_aktuelle_frage_steht_in_der_anweisung():
-    assert "Welche Haarfarbe hast du?" in systemanweisung_bauen(FELD)
+def test_aktuelle_frage_steht_drin():
+    text = systemanweisung_bauen(FELD)
+    assert "Welche Haarfarbe hast du?" in text
 
 
 def test_ohne_label_wird_field_id_genommen():
-    assert "haarfarbe" in systemanweisung_bauen({"field_id": "haarfarbe"})
+    text = systemanweisung_bauen({"field_id": "haarfarbe"})
+    assert "haarfarbe" in text
 
 
-def test_optionale_frage_darf_uebersprungen_werden():
-    assert "überspringen" in systemanweisung_bauen(FELD, optional=True).lower()
+def test_optionales_feld_darf_uebersprungen_werden():
+    text = systemanweisung_bauen(FELD, optional=True)
+    assert "überspringen" in text.lower()
 
 
-def test_pflichtfrage_darf_nicht_uebersprungen_werden():
-    assert "überspringen" not in systemanweisung_bauen(FELD).lower()
+def test_pflichtfeld_darf_nicht_uebersprungen_werden():
+    text = systemanweisung_bauen(FELD, optional=False)
+    assert "überspringen" not in text.lower()
 
 
-def test_ohne_frage_verabschiedet_sich_die_ki():
-    text = systemanweisung_bauen(None).lower()
-    assert "verabschiede" in text
-    assert "haarfarbe" not in text
+def test_ohne_feld_verabschiedet_sich_der_assistent():
+    text = systemanweisung_bauen(None)
+    assert "verabschiede" in text.lower()
+    assert "haarfarbe" not in text.lower()
