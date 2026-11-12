@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from app.anweisung import anweisung_fuer_antworten
 from app.config import settings
 from app.db import check_connection
-from app.dialog import antworten_ergaenzen, dialog_fields, ist_optional, next_field
+from app.dialog import dialog_fields
 from app.llm import BudgetFehler, LLMFehler, get_llm
 from app.mehrfach import (
     antworten_aus_mehrfach,
@@ -24,7 +24,7 @@ from app.mehrfach import (
 from app.nachrichten import nachricht_fehler, verlauf_fuer_modell
 from app.optionen import ohne_platzhalter, optionen_formatieren, optionen_quelle
 from app.profil import antworten_aus_profil, profil_werte
-from app.regeln import bmi_warnung, ist_gesperrt, ist_gueltige_anmeldung
+from app.regeln import ist_gueltige_anmeldung
 from app.schema import load_schema
 from app.session_db import (
     anmeldung_setzen,
@@ -43,6 +43,7 @@ from app.session_db import (
 )
 from app.sitzung import ist_verworfen
 from app.validation import validate_value
+from app.zustand import frage_zustand
 
 app = FastAPI(title="Starboxx Scout")
 
@@ -204,6 +205,18 @@ def antworten_lesen(token: str):
     return {"antworten": antworten}
 
 
+@app.get("/sessions/{token}/fortsetzen")
+def fortsetzen(token: str):
+    zeile = profil_zeile_laden(token)
+    if zeile is None:
+        raise HTTPException(status_code=404, detail="Session nicht gefunden")
+    antworten = antworten_aus_profil(zeile)
+    antworten.update(antworten_aus_mehrfach(mehrfach_laden(token)))
+    heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
+    zustand = frage_zustand(dialog_fields(load_schema()), dict(antworten), heute)
+    return {"antworten": antworten, **zustand}
+
+
 @app.get("/optionen/{name}")
 def optionen_lesen(name: str):
     quelle = optionen_quelle(name)
@@ -251,19 +264,4 @@ def nachrichten_lesen(token: str):
 @app.post("/dialog/naechste-frage")
 def naechste_frage(eingabe: NaechsteFrageEingabe):
     heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
-    antworten = antworten_ergaenzen(eingabe.antworten, heute)
-    if ist_gesperrt(antworten):
-        return {"fertig": False, "gesperrt": True}
-    hinweise = []
-    if bmi_warnung(antworten):
-        hinweise.append("bmi_pruefen")
-    feld = next_field(dialog_fields(load_schema()), antworten)
-    if feld is None:
-        return {"fertig": True, "hinweise": hinweise}
-    return {
-        "fertig": False,
-        "field_id": feld["field_id"],
-        "label": feld.get("label_de"),
-        "hinweise": hinweise,
-        "optional": ist_optional(feld, antworten),
-    }
+    return frage_zustand(dialog_fields(load_schema()), eingabe.antworten, heute)
