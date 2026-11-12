@@ -205,3 +205,29 @@ def nachrichten_laden(token: str) -> list[tuple] | None:
             {"id_session": session[0]},
         ).all()
     return [tuple(zeile) for zeile in zeilen]
+
+
+def nutzung_speichern(
+    modell: str, eingabe_tokens: int, ausgabe_tokens: int, kosten_usd: float
+) -> None:
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO llm_nutzung (modell, eingabe_tokens, ausgabe_tokens, kosten_usd) "
+                "VALUES (:modell, :eingabe_tokens, :ausgabe_tokens, :kosten_usd)"
+            ),
+            {
+                "modell": modell,
+                "eingabe_tokens": eingabe_tokens,
+                "ausgabe_tokens": ausgabe_tokens,
+                "kosten_usd": kosten_usd,
+            },
+        )
+
+
+def kosten_summe() -> float:
+    with engine.connect() as conn:
+        summe = conn.execute(
+            text("SELECT COALESCE(SUM(kosten_usd), 0) FROM llm_nutzung")
+        ).scalar()
+    return float(summe)
