@@ -92,3 +92,13 @@ def antworten_aus_mehrfach(daten: dict) -> dict:
     if daten.get("social_media"):
         ergebnis["social_media"] = social_media_antwort(daten["social_media"])
     return ergebnis
+
+
+def antwort_uebernehmen(antworten: dict, field_id: str, wert) -> dict:
+    neu = dict(antworten)
+    alt = neu.get(field_id)
+    if field_id.startswith("sprache_") and alt is not None and alt != str(wert):
+        nummer = field_id[-1]
+        neu.pop("sprachkenntnis_" + nummer, None)
+    neu[field_id] = str(wert)
+    return neu

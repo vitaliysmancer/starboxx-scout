@@ -14,6 +14,7 @@ from app.db import check_connection
 from app.dialog import dialog_fields
 from app.llm import BudgetFehler, LLMFehler, get_llm
 from app.mehrfach import (
+    antwort_uebernehmen,
     antworten_aus_mehrfach,
     aussehen_keys,
     ist_sprach_platzhalter,
@@ -164,8 +165,10 @@ def antwort_annehmen(token: str, eingabe: AntwortEingabe):
         daten = mehrfach_laden(token)
         if daten is None:
             raise HTTPException(status_code=404, detail="Session nicht gefunden")
-        antworten = antworten_aus_mehrfach(daten)
-        antworten[eingabe.field_id] = str(eingabe.wert)
+        # bei Sprachwechsel wird der alte Level dieses Platzes verworfen
+        antworten = antwort_uebernehmen(
+            antworten_aus_mehrfach(daten), eingabe.field_id, eingabe.wert
+        )
         nummer = eingabe.field_id[-1]
         if eingabe.field_id.startswith("sprachkenntnis_") and ("sprache_" + nummer) not in antworten:
             raise HTTPException(status_code=400, detail="Zuerst die Sprache angeben")
