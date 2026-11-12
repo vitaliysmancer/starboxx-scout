@@ -35,9 +35,9 @@ def berechne_bmi(groesse_cm: int, gewicht_kg: int) -> float:
     return gewicht_kg / meter ** 2
 
 
-def bmi_warnung(antworten: dict) -> bool:
+def bmi_warnung(antworten: dict, limit: float = BMI_LIMIT) -> bool:
     groesse = antworten.get("koerpergroesse")
     gewicht = antworten.get("gewicht")
     if groesse is None or gewicht is None:
         return False
-    return berechne_bmi(groesse, gewicht) >= BMI_LIMIT
+    return berechne_bmi(groesse, gewicht) >= limit

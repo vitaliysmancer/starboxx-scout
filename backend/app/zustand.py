@@ -1,3 +1,4 @@
+from app.config import settings
 from app.dialog import antworten_ergaenzen, ist_optional, next_field
 from app.regeln import bmi_warnung, ist_gesperrt
 
@@ -17,7 +18,7 @@ def frage_zustand(felder: list[dict], antworten: dict, heute) -> dict:
     if ist_gesperrt(antworten):
         return {"fertig": False, "gesperrt": True}
     hinweise = []
-    if bmi_warnung(antworten):
+    if bmi_warnung(antworten, limit=settings.bmi_limit):
         hinweise.append("bmi_pruefen")
     feld = next_field(felder, antworten)
     if feld is None:

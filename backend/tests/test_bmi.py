@@ -31,3 +31,11 @@ def test_keine_warnung_ohne_gewicht():
 
 def test_keine_warnung_ohne_angaben():
     assert bmi_warnung({}) is False
+
+
+def test_warnung_mit_eigenem_limit_genau_an_grenze():
+    assert bmi_warnung({"koerpergroesse": 100, "gewicht": 40}, limit=40) is True
+
+
+def test_keine_warnung_mit_eigenem_limit_knapp_darunter():
+    assert bmi_warnung({"koerpergroesse": 100, "gewicht": 39}, limit=40) is False
