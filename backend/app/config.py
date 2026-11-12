@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     db_port: int = 3307
     llm_anbieter: str = "mock"
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-flash-latest"
+    gemini_model: str = "gemini-3.1-flash-lite"
 
 
 settings = Settings()

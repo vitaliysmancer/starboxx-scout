@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from app.config import settings
 from app.db import check_connection
 from app.dialog import antworten_ergaenzen, dialog_fields, ist_optional, next_field
-from app.llm import LLMFehler, get_llm
+from app.llm import BudgetFehler, LLMFehler, get_llm
 from app.mehrfach import (
     antworten_aus_mehrfach,
     aussehen_keys,
@@ -45,7 +45,7 @@ app = FastAPI(title="Starboxx Scout")
 
 SPRACH_FELDER = ("sprache_1", "sprachkenntnis_1", "sprache_2", "sprachkenntnis_2")
 MODELL_MAX_ZEICHEN = 12000
-llm = get_llm(settings.llm_anbieter)
+llm = get_llm(settings.llm_anbieter, settings.gemini_api_key, settings.gemini_model)
 
 
 class NaechsteFrageEingabe(BaseModel):
@@ -212,6 +212,8 @@ def nachricht_annehmen(token: str, eingabe: NachrichtEingabe):
     verlauf = verlauf_fuer_modell(zeilen, MODELL_MAX_ZEICHEN)
     try:
         antwort = llm.antwort_erzeugen(verlauf)
+    except BudgetFehler:
+        raise HTTPException(status_code=503, detail="Budget aufgebraucht")
     except LLMFehler:
         raise HTTPException(status_code=502, detail="KI nicht erreichbar")
     nachricht_speichern(token, "assistant", antwort)

@@ -40,9 +40,17 @@ class MockLLM:
         return antwort
 
 
-def get_llm(anbieter: str) -> LLM:
-    """Wählt die KI nach Namen. Gemini kommt am 13.11. dazu."""
+def get_llm(anbieter: str, api_key: str = "", modell: str = "") -> LLM:
+    """Wählt die KI nach Namen (aus der Einstellung LLM_ANBIETER)."""
     name = (anbieter or "").strip().lower()
     if name in ("", "mock"):
         return MockLLM()
+    if name == "gemini":
+        if not api_key:
+            raise ValueError("GEMINI_API_KEY fehlt")
+        # lokale Importe: nur hier werden Datenbank und Gemini gebraucht
+        from app.gemini import GeminiLLM
+        from app.session_db import kosten_summe, nutzung_speichern
+
+        return GeminiLLM(api_key, modell, kosten_summe, nutzung_speichern)
     raise ValueError(f"Unbekannter Anbieter: {anbieter}")
