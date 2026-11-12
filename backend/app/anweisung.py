@@ -1,3 +1,5 @@
+from app.dialog import antworten_ergaenzen, ist_optional, next_field
+
 ROLLE = (
     "Du bist der freundliche Anmelde-Assistent der Castingagentur Starboxx. "
     "Du hilfst Menschen, sich für die Kartei anzumelden. "
@@ -22,3 +24,10 @@ def systemanweisung_bauen(feld: dict | None, optional: bool = False) -> str:
     else:
         aufgabe += " Diese Angabe ist ein Pflichtfeld."
     return f"{ROLLE}\n{REGELN}\n{aufgabe}"
+
+
+def anweisung_fuer_antworten(felder: list[dict], antworten: dict, heute) -> str:
+    antworten = antworten_ergaenzen(antworten, heute)
+    feld = next_field(felder, antworten)
+    optional = ist_optional(feld, antworten) if feld is not None else False
+    return systemanweisung_bauen(feld, optional)
