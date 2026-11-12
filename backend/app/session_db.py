@@ -231,3 +231,12 @@ def kosten_summe() -> float:
             text("SELECT COALESCE(SUM(kosten_usd), 0) FROM llm_nutzung")
         ).scalar()
     return float(summe)
+
+
+def optionen_laden(tabelle: str, spalte: str) -> list[tuple]:
+    # tabelle und spalte kommen nur aus der Whitelist in app/optionen.py
+    with engine.connect() as conn:
+        zeilen = conn.execute(
+            text(f"SELECT {tabelle}, {spalte} FROM {tabelle} ORDER BY reihenfolge")
+        ).all()
+    return [tuple(zeile) for zeile in zeilen]

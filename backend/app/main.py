@@ -22,6 +22,7 @@ from app.mehrfach import (
     taetigkeit_ids,
 )
 from app.nachrichten import nachricht_fehler, verlauf_fuer_modell
+from app.optionen import optionen_formatieren, optionen_quelle
 from app.profil import antworten_aus_profil, profil_werte
 from app.regeln import bmi_warnung, ist_gesperrt, ist_gueltige_anmeldung
 from app.schema import load_schema
@@ -32,6 +33,7 @@ from app.session_db import (
     mehrfach_speichern,
     nachricht_speichern,
     nachrichten_laden,
+    optionen_laden,
     profil_loeschen,
     profil_speichern,
     profil_zeile_laden,
@@ -200,6 +202,15 @@ def antworten_lesen(token: str):
     antworten = antworten_aus_profil(zeile)
     antworten.update(antworten_aus_mehrfach(mehrfach_laden(token)))
     return {"antworten": antworten}
+
+
+@app.get("/optionen/{name}")
+def optionen_lesen(name: str):
+    quelle = optionen_quelle(name)
+    if quelle is None:
+        raise HTTPException(status_code=404, detail="Unbekannte Optionsliste")
+    tabelle, spalte = quelle
+    return {"optionen": optionen_formatieren(optionen_laden(tabelle, spalte))}
 
 
 @app.post("/sessions/{token}/messages")
