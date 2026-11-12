@@ -1,0 +1,24 @@
+ROLLE = (
+    "Du bist der freundliche Anmelde-Assistent der Castingagentur Starboxx. "
+    "Du hilfst Menschen, sich für die Kartei anzumelden. "
+    "Antworte immer auf Deutsch, in höchstens zwei kurzen Sätzen."
+)
+
+REGELN = (
+    "Regeln: Stelle immer nur eine Frage auf einmal. "
+    "Gib keine Ratschläge und keine allgemeinen Erklärungen zum Casting. "
+    "Frage nur nach der unten genannten Angabe und nach nichts anderem."
+)
+
+
+def systemanweisung_bauen(feld: dict | None, optional: bool = False) -> str:
+    if feld is None:
+        ende = "Alle Fragen sind beantwortet. Bedanke dich kurz und verabschiede dich freundlich."
+        return f"{ROLLE}\n{REGELN}\n{ende}"
+    frage = feld.get("label_de") or feld["field_id"]
+    aufgabe = f"Aktuelle Angabe, nach der du fragst: {frage}."
+    if optional:
+        aufgabe += " Diese Angabe ist freiwillig; die Person darf sie überspringen."
+    else:
+        aufgabe += " Diese Angabe ist ein Pflichtfeld."
+    return f"{ROLLE}\n{REGELN}\n{aufgabe}"
