@@ -41,9 +41,10 @@ from app.session_db import (
     profil_zeile_laden,
     session_anlegen,
     sitzung_zeile_laden,
+    sperre_setzen,
     zustimmung_setzen,
 )
-from app.sitzung import ist_verworfen
+from app.sitzung import ist_session_gesperrt, ist_verworfen
 from app.validation import validate_value
 from app.zustand import antworten_aus_sitzung, frage_zustand
 
@@ -108,6 +109,13 @@ def anmeldung(token: str, eingabe: AnmeldungEingabe):
 
 @app.post("/sessions/{token}/antworten")
 def antwort_annehmen(token: str, eingabe: AntwortEingabe):
+    # 0) Gesperrte Sessions nehmen nichts mehr an
+    sitzung = sitzung_zeile_laden(token)
+    if sitzung is None:
+        raise HTTPException(status_code=404, detail="Session nicht gefunden")
+    if ist_session_gesperrt(sitzung):
+        return {"fertig": False, "gesperrt": True}
+
     # 1) Sitzungsfelder: liegen in "sessions", nicht in "profil"
     if eingabe.field_id == "anmeldung_fuer":
         if not ist_gueltige_anmeldung(eingabe.wert):
@@ -184,14 +192,14 @@ def antwort_annehmen(token: str, eingabe: AntwortEingabe):
     if not werte:
         raise HTTPException(status_code=400, detail="Feld wird noch nicht gespeichert")
 
-    # 3) Regel "verwerfen": vor dem Speichern pruefen
+    # 3) Regel "verwerfen": vor dem Speichern pruefen (sitzung wurde oben geladen)
     profil = profil_zeile_laden(token)
-    sitzung = sitzung_zeile_laden(token)
-    if profil is None or sitzung is None:
+    if profil is None:
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
     heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
     if ist_verworfen(profil, sitzung, eingabe.field_id, eingabe.wert, heute):
         profil_loeschen(token)
+        sperre_setzen(token)
         return {"fertig": False, "gesperrt": True}
 
     # 4) Speichern (ungueltige IDs / Fremdschluessel ergeben 400 statt Serverfehler)
@@ -216,14 +224,17 @@ def antworten_lesen(token: str):
 
 @app.get("/sessions/{token}/fortsetzen")
 def fortsetzen(token: str):
+    sitzung = sitzung_zeile_laden(token)
+    if sitzung is None:
+        raise HTTPException(status_code=404, detail="Session nicht gefunden")
+    if ist_session_gesperrt(sitzung):
+        return {"antworten": {}, "fertig": False, "gesperrt": True}
     zeile = profil_zeile_laden(token)
     if zeile is None:
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
     antworten = antworten_aus_profil(zeile)
     antworten.update(antworten_aus_mehrfach(mehrfach_laden(token)))
-    sitzung = sitzung_zeile_laden(token)
-    if sitzung is not None:
-        antworten.update(antworten_aus_sitzung(sitzung))
+    antworten.update(antworten_aus_sitzung(sitzung))
     heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
     zustand = frage_zustand(dialog_fields(load_schema()), dict(antworten), heute)
     return {"antworten": antworten, **zustand}
@@ -243,6 +254,11 @@ def nachricht_annehmen(token: str, eingabe: NachrichtEingabe):
     fehler = nachricht_fehler("user", eingabe.inhalt)
     if fehler:
         raise HTTPException(status_code=400, detail=fehler)
+    sitzung = sitzung_zeile_laden(token)
+    if sitzung is None:
+        raise HTTPException(status_code=404, detail="Session nicht gefunden")
+    if ist_session_gesperrt(sitzung):
+        raise HTTPException(status_code=403, detail="Session gesperrt")
     if not nachricht_speichern(token, "user", eingabe.inhalt):
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
     zeilen = nachrichten_laden(token)
@@ -252,9 +268,7 @@ def nachricht_annehmen(token: str, eingabe: NachrichtEingabe):
     zeile = profil_zeile_laden(token)
     antworten = antworten_aus_profil(zeile) if zeile is not None else {}
     antworten.update(antworten_aus_mehrfach(mehrfach_laden(token)))
-    sitzung = sitzung_zeile_laden(token)
-    if sitzung is not None:
-        antworten.update(antworten_aus_sitzung(sitzung))
+    antworten.update(antworten_aus_sitzung(sitzung))
     heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
     anweisung = anweisung_fuer_antworten(dialog_fields(load_schema()), antworten, heute)
 

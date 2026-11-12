@@ -81,7 +81,7 @@ def sitzung_zeile_laden(token: str) -> dict | None:
     with engine.connect() as conn:
         zeile = conn.execute(
             text(
-                "SELECT anmeldung_fuer, zustimmung_eltern_at "
+                "SELECT anmeldung_fuer, zustimmung_eltern_at, gesperrt_at "
                 "FROM sessions WHERE session_token = :token"
             ),
             {"token": token},
@@ -95,6 +95,15 @@ def zustimmung_setzen(token: str) -> bool:
     with engine.begin() as conn:
         ergebnis = conn.execute(
             text("UPDATE sessions SET zustimmung_eltern_at = NOW() WHERE session_token = :token"),
+            {"token": token},
+        )
+    return ergebnis.rowcount > 0
+
+
+def sperre_setzen(token: str) -> bool:
+    with engine.begin() as conn:
+        ergebnis = conn.execute(
+            text("UPDATE sessions SET gesperrt_at = NOW() WHERE session_token = :token"),
             {"token": token},
         )
     return ergebnis.rowcount > 0

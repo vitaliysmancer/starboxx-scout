@@ -21,3 +21,10 @@ def ist_verworfen(profil_zeile: dict, sitzung_zeile: dict, field_id: str, wert, 
     antworten[field_id] = wert
     antworten = antworten_ergaenzen(antworten, heute)
     return ist_gesperrt(antworten)
+
+
+def ist_session_gesperrt(sitzung: dict | None) -> bool:
+    """True, wenn die Sitzung schon als gesperrt markiert wurde."""
+    if sitzung is None:
+        return False
+    return sitzung.get("gesperrt_at") is not None

@@ -92,6 +92,7 @@ CREATE TABLE sessions (
     einwilligung_at       DATETIME      NULL,
     anmeldung_fuer        ENUM('selbst','kind','andere')              NULL,
     zustimmung_eltern_at  DATETIME      NULL,
+    gesperrt_at           DATETIME      NULL,
     updated_at            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     completed_at          DATETIME      NULL,
     synced_at             DATETIME      NULL,
