@@ -9,6 +9,10 @@ class LLMFehler(Exception):
     """Die KI ist nicht erreichbar oder hat einen Fehler gemeldet."""
 
 
+class BudgetFehler(LLMFehler):
+    """Das Kostenlimit ist erreicht; es geht keine Anfrage mehr an die KI."""
+
+
 class LLM(Protocol):
     """Gemeinsame Schnittstelle: jede KI (Mock, Gemini) hat diese Methode."""
 
