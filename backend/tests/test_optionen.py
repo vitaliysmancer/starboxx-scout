@@ -32,13 +32,13 @@ def test_alle_namen_sind_sichere_bezeichner():
 def test_formatieren_macht_id_und_label():
     zeilen = [(1, "Deutsch"), (2, "Englisch")]
     assert optionen_formatieren(zeilen) == [
-        {"id": 1, "label": "Deutsch"},
-        {"id": 2, "label": "Englisch"},
+        {"id": "1", "label": "Deutsch"},
+        {"id": "2", "label": "Englisch"},
     ]
 
 
 def test_formatieren_wandelt_zahlen_in_text():
-    assert optionen_formatieren([(1, 36)]) == [{"id": 1, "label": "36"}]
+    assert optionen_formatieren([(1, 36)]) == [{"id": "1", "label": "36"}]
 
 
 def test_formatieren_leer():
@@ -47,7 +47,7 @@ def test_formatieren_leer():
 
 def test_formatieren_entfernt_leerzeichen_am_rand():
     assert optionen_formatieren([(1, " Bitte wählen ")]) == [
-        {"id": 1, "label": "Bitte wählen"}
+        {"id": "1", "label": "Bitte wählen"}
     ]
 
 

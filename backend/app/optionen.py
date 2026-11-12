@@ -13,8 +13,12 @@ def optionen_quelle(name: str):
 
 
 def optionen_formatieren(zeilen):
-    """Macht aus DB-Zeilen (id, text) eine Liste für die API."""
-    return [{"id": id_, "label": str(text).strip()} for id_, text in zeilen]
+    """Macht aus DB-Zeilen (id, text) eine Liste für die API.
+
+    Die id ist Text, weil die Validierung Auswahlwerte als Text erwartet:
+    Was die API ausgibt, kann der Client unverändert zurückschicken.
+    """
+    return [{"id": str(id_), "label": str(text).strip()} for id_, text in zeilen]
 
 
 def ist_platzhalter(label: str) -> bool:
