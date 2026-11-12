@@ -1,6 +1,11 @@
 import re
 
-from app.optionen import OPTIONEN, optionen_formatieren, optionen_quelle
+from app.optionen import (
+    OPTIONEN,
+    ohne_platzhalter,
+    optionen_formatieren,
+    optionen_quelle,
+)
 
 
 def test_quelle_sprachen():
@@ -38,3 +43,28 @@ def test_formatieren_wandelt_zahlen_in_text():
 
 def test_formatieren_leer():
     assert optionen_formatieren([]) == []
+
+
+def test_formatieren_entfernt_leerzeichen_am_rand():
+    assert optionen_formatieren([(1, " Bitte wählen ")]) == [
+        {"id": 1, "label": "Bitte wählen"}
+    ]
+
+
+def test_platzhalter_bitte_waehlen_wird_entfernt():
+    optionen = [{"id": 1, "label": "Bitte wählen"}, {"id": 15, "label": "deutsch"}]
+    assert ohne_platzhalter(optionen) == [{"id": 15, "label": "deutsch"}]
+
+
+def test_platzhalter_strich_wird_entfernt():
+    optionen = [{"id": 1, "label": "-"}, {"id": 2, "label": "Grundkenntnisse"}]
+    assert ohne_platzhalter(optionen) == [{"id": 2, "label": "Grundkenntnisse"}]
+
+
+def test_echte_optionen_bleiben_unveraendert():
+    optionen = [{"id": 2, "label": "XS"}, {"id": 3, "label": "S"}]
+    assert ohne_platzhalter(optionen) == optionen
+
+
+def test_ohne_platzhalter_leere_liste():
+    assert ohne_platzhalter([]) == []

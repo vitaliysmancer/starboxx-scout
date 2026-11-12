@@ -22,7 +22,7 @@ from app.mehrfach import (
     taetigkeit_ids,
 )
 from app.nachrichten import nachricht_fehler, verlauf_fuer_modell
-from app.optionen import optionen_formatieren, optionen_quelle
+from app.optionen import ohne_platzhalter, optionen_formatieren, optionen_quelle
 from app.profil import antworten_aus_profil, profil_werte
 from app.regeln import bmi_warnung, ist_gesperrt, ist_gueltige_anmeldung
 from app.schema import load_schema
@@ -210,7 +210,7 @@ def optionen_lesen(name: str):
     if quelle is None:
         raise HTTPException(status_code=404, detail="Unbekannte Optionsliste")
     tabelle, spalte = quelle
-    return {"optionen": optionen_formatieren(optionen_laden(tabelle, spalte))}
+    return {"optionen": ohne_platzhalter(optionen_formatieren(optionen_laden(tabelle, spalte)))}
 
 
 @app.post("/sessions/{token}/messages")

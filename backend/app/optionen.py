@@ -1,3 +1,4 @@
+# Name für die API -> (Tabelle = Id-Spalte, Textspalte)
 OPTIONEN = {
     "sprachen": ("id_sprache", "sprache_de"),
     "sprachlevel": ("id_sprachlevel", "sprachlevel_de"),
@@ -13,4 +14,14 @@ def optionen_quelle(name: str):
 
 def optionen_formatieren(zeilen):
     """Macht aus DB-Zeilen (id, text) eine Liste für die API."""
-    return [{"id": id_, "label": str(text)} for id_, text in zeilen]
+    return [{"id": id_, "label": str(text).strip()} for id_, text in zeilen]
+
+
+def ist_platzhalter(label: str) -> bool:
+    """True für Einträge wie "-" oder "Bitte wählen", die keine echte Auswahl sind."""
+    text = label.strip().lower()
+    return text == "" or text == "-" or text.startswith("bitte")
+
+
+def ohne_platzhalter(optionen):
+    return [o for o in optionen if not ist_platzhalter(o["label"])]
