@@ -3,11 +3,13 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.exc import IntegrityError
 
 from app.anweisung import anweisung_fuer_antworten
 from app.config import settings
+from app.cors import origins_aus_text
 from app.db import check_connection
 from app.dialog import dialog_fields
 from app.llm import BudgetFehler, LLMFehler, get_llm
@@ -46,6 +48,13 @@ from app.validation import validate_value
 from app.zustand import antworten_aus_sitzung, frage_zustand
 
 app = FastAPI(title="Starboxx Scout")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins_aus_text(settings.cors_origins),
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 
 SPRACH_FELDER = ("sprache_1", "sprachkenntnis_1", "sprache_2", "sprachkenntnis_2")
 MODELL_MAX_ZEICHEN = 12000
