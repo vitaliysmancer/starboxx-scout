@@ -43,7 +43,7 @@ from app.session_db import (
 )
 from app.sitzung import ist_verworfen
 from app.validation import validate_value
-from app.zustand import frage_zustand
+from app.zustand import antworten_aus_sitzung, frage_zustand
 
 app = FastAPI(title="Starboxx Scout")
 
@@ -212,6 +212,9 @@ def fortsetzen(token: str):
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
     antworten = antworten_aus_profil(zeile)
     antworten.update(antworten_aus_mehrfach(mehrfach_laden(token)))
+    sitzung = sitzung_zeile_laden(token)
+    if sitzung is not None:
+        antworten.update(antworten_aus_sitzung(sitzung))
     heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
     zustand = frage_zustand(dialog_fields(load_schema()), dict(antworten), heute)
     return {"antworten": antworten, **zustand}
@@ -240,6 +243,9 @@ def nachricht_annehmen(token: str, eingabe: NachrichtEingabe):
     zeile = profil_zeile_laden(token)
     antworten = antworten_aus_profil(zeile) if zeile is not None else {}
     antworten.update(antworten_aus_mehrfach(mehrfach_laden(token)))
+    sitzung = sitzung_zeile_laden(token)
+    if sitzung is not None:
+        antworten.update(antworten_aus_sitzung(sitzung))
     heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
     anweisung = anweisung_fuer_antworten(dialog_fields(load_schema()), antworten, heute)
 
