@@ -199,3 +199,14 @@ CREATE TABLE profil_social_media (
         CONSTRAINT fk_profil_social_media_profil FOREIGN KEY (id_profil)
         REFERENCES profil (id_profil) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE llm_nutzung (
+    id_llm_nutzung  INT(11)         NOT NULL AUTO_INCREMENT,
+    modell          VARCHAR(64)     NOT NULL,
+    eingabe_tokens  INT(11)         NOT NULL,
+    ausgabe_tokens  INT(11)         NOT NULL,
+    kosten_usd      DECIMAL(12,8)   NOT NULL,
+    created_at      DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_llm_nutzung)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
