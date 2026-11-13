@@ -6,6 +6,7 @@ function App() {
   const [token, setToken] = useState(null)
   const [frage, setFrage] = useState(null)
   const [eingabe, setEingabe] = useState('')
+  const [auswahl, setAuswahl] = useState([])
   const [fehler, setFehler] = useState(null)
 
   async function frageLaden(sessionToken) {
@@ -44,6 +45,7 @@ function App() {
         throw new Error(daten.detail)
       }
       setEingabe('')
+      setAuswahl([])
       await frageLaden(token)
       setFehler(null)
     } catch (e) {
@@ -58,6 +60,14 @@ function App() {
     return eingabe
   }
 
+  function auswahlUmschalten(id) {
+    if (auswahl.includes(id)) {
+      setAuswahl(auswahl.filter((x) => x !== id))
+    } else {
+      setAuswahl([...auswahl, id])
+    }
+  }
+
   return (
     <main>
       <h1>Starboxx Scout</h1>
@@ -67,13 +77,28 @@ function App() {
       {frage && !frage.fertig && (
         <section>
           <p>Frage: {frage.label}</p>
-          {frage.optionen ? (
+
+          {frage.typ === 'multi_choice' && frage.optionen && (
+            <>
+              {frage.optionen.map((o) => (
+                <button key={o.id} onClick={() => auswahlUmschalten(o.id)}>
+                  {auswahl.includes(o.id) ? '✓ ' : ''}
+                  {o.label}
+                </button>
+              ))}
+              <button onClick={() => antwortSenden(auswahl)}>Senden</button>
+            </>
+          )}
+
+          {frage.typ !== 'multi_choice' && frage.optionen && (
             frage.optionen.map((o) => (
               <button key={o.id} onClick={() => antwortSenden(o.id)}>
                 {o.label}
               </button>
             ))
-          ) : (
+          )}
+
+          {!frage.optionen && (
             <>
               <input value={eingabe} onChange={(e) => setEingabe(e.target.value)} />
               <button onClick={() => antwortSenden(wertAusEingabe())}>Senden</button>
