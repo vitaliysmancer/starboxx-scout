@@ -67,6 +67,7 @@ llm = get_llm(settings.llm_anbieter, settings.gemini_api_key, settings.gemini_mo
 
 class NaechsteFrageEingabe(BaseModel):
     antworten: dict = {}
+    uebersprungen: list[str] = []
 
 
 class AnmeldungEingabe(BaseModel):
@@ -294,8 +295,11 @@ def nachricht_annehmen(token: str, eingabe: NachrichtEingabe):
     antworten = antworten_aus_profil(zeile) if zeile is not None else {}
     antworten.update(antworten_aus_mehrfach(mehrfach_laden(token)))
     antworten.update(antworten_aus_sitzung(sitzung))
+    uebersprungen = uebersprungen_laden(token) or []
     heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
-    anweisung = anweisung_fuer_antworten(dialog_fields(load_schema()), antworten, heute)
+    anweisung = anweisung_fuer_antworten(
+        dialog_fields(load_schema()), antworten, heute, uebersprungen
+    )
 
     try:
         antwort = llm.antwort_erzeugen(verlauf, anweisung)
@@ -318,4 +322,6 @@ def nachrichten_lesen(token: str):
 @app.post("/dialog/naechste-frage")
 def naechste_frage(eingabe: NaechsteFrageEingabe):
     heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
-    return frage_zustand(dialog_fields(load_schema()), eingabe.antworten, heute)
+    return frage_zustand(
+        dialog_fields(load_schema()), eingabe.antworten, heute, eingabe.uebersprungen
+    )
