@@ -211,3 +211,13 @@ CREATE TABLE llm_nutzung (
     created_at      DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id_llm_nutzung)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE session_uebersprungen (
+    id_session  INT(11)      NOT NULL,
+    field_id    VARCHAR(64)  NOT NULL,
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_session, field_id),
+    CONSTRAINT fk_session_uebersprungen_session FOREIGN KEY (id_session)
+        REFERENCES sessions (id_session) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

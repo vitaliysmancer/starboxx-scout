@@ -249,3 +249,39 @@ def optionen_laden(tabelle: str, spalte: str) -> list[tuple]:
             text(f"SELECT {tabelle}, {spalte} FROM {tabelle} ORDER BY reihenfolge")
         ).all()
     return [tuple(zeile) for zeile in zeilen]
+
+
+def uebersprungen_speichern(token: str, field_id: str) -> bool:
+    with engine.begin() as conn:
+        session = conn.execute(
+            text("SELECT id_session FROM sessions WHERE session_token = :token"),
+            {"token": token},
+        ).first()
+        if session is None:
+            return False
+        conn.execute(
+            text(
+                "INSERT IGNORE INTO session_uebersprungen (id_session, field_id) "
+                "VALUES (:id_session, :field_id)"
+            ),
+            {"id_session": session[0], "field_id": field_id},
+        )
+    return True
+
+
+def uebersprungen_laden(token: str) -> list[str] | None:
+    with engine.connect() as conn:
+        session = conn.execute(
+            text("SELECT id_session FROM sessions WHERE session_token = :token"),
+            {"token": token},
+        ).first()
+        if session is None:
+            return None
+        zeilen = conn.execute(
+            text(
+                "SELECT field_id FROM session_uebersprungen "
+                "WHERE id_session = :id_session ORDER BY created_at"
+            ),
+            {"id_session": session[0]},
+        ).all()
+    return [zeile[0] for zeile in zeilen]

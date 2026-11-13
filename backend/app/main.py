@@ -11,7 +11,7 @@ from app.anweisung import anweisung_fuer_antworten
 from app.config import settings
 from app.cors import origins_aus_text
 from app.db import check_connection
-from app.dialog import dialog_fields
+from app.dialog import darf_uebersprungen, dialog_fields
 from app.llm import BudgetFehler, LLMFehler, get_llm
 from app.mehrfach import (
     antwort_uebernehmen,
@@ -43,6 +43,8 @@ from app.session_db import (
     session_anlegen,
     sitzung_zeile_laden,
     sperre_setzen,
+    uebersprungen_laden,
+    uebersprungen_speichern,
     zustimmung_setzen,
 )
 from app.sitzung import ist_session_gesperrt, ist_verworfen
@@ -78,6 +80,17 @@ class AntwortEingabe(BaseModel):
 
 class NachrichtEingabe(BaseModel):
     inhalt: str
+
+
+def antworten_sammeln(token: str, sitzung: dict) -> dict | None:
+    # alle bisherigen Antworten: Profil + Mehrfachfelder + Sitzungsfelder
+    zeile = profil_zeile_laden(token)
+    if zeile is None:
+        return None
+    antworten = antworten_aus_profil(zeile)
+    antworten.update(antworten_aus_mehrfach(mehrfach_laden(token)))
+    antworten.update(antworten_aus_sitzung(sitzung))
+    return antworten
 
 
 @app.get("/health")
@@ -137,6 +150,17 @@ def antwort_annehmen(token: str, eingabe: AntwortEingabe):
     feld = felder.get(eingabe.field_id)
     if feld is None:
         raise HTTPException(status_code=400, detail="Unbekanntes Feld")
+
+    # 2a) Ueberspringen: wert null heisst "dieses Feld ueberspringen"
+    if eingabe.wert is None:
+        antworten = antworten_sammeln(token, sitzung)
+        if antworten is None:
+            raise HTTPException(status_code=404, detail="Session nicht gefunden")
+        if not darf_uebersprungen(feld, antworten):
+            raise HTTPException(status_code=400, detail="Dieses Feld ist Pflicht")
+        if not uebersprungen_speichern(token, eingabe.field_id):
+            raise HTTPException(status_code=404, detail="Session nicht gefunden")
+        return {"status": "ok"}
 
     # Form von Social Media pruefen, bevor irgendetwas darauf zugreift
     if eingabe.field_id == "social_media":
@@ -232,14 +256,12 @@ def fortsetzen(token: str):
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
     if ist_session_gesperrt(sitzung):
         return {"antworten": {}, "fertig": False, "gesperrt": True}
-    zeile = profil_zeile_laden(token)
-    if zeile is None:
+    antworten = antworten_sammeln(token, sitzung)
+    if antworten is None:
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
-    antworten = antworten_aus_profil(zeile)
-    antworten.update(antworten_aus_mehrfach(mehrfach_laden(token)))
-    antworten.update(antworten_aus_sitzung(sitzung))
+    uebersprungen = uebersprungen_laden(token) or []
     heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
-    zustand = frage_zustand(dialog_fields(load_schema()), dict(antworten), heute)
+    zustand = frage_zustand(dialog_fields(load_schema()), dict(antworten), heute, uebersprungen)
     return {"antworten": antworten, **zustand}
 
 
