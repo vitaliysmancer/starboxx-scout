@@ -2,9 +2,35 @@ import { useState, useEffect } from 'react'
 
 const API = 'http://127.0.0.1:8000'
 const PLATTFORMEN = ['Instagram', 'TikTok', 'YouTube', 'LinkedIn', 'Facebook']
+const HINWEIS_TEXTE = {
+  bmi_pruefen:
+    'Deine Angaben zu Größe und Gewicht wirken ungewöhnlich. Bitte prüfe sie noch einmal.',
+}
+
+function fehlerText(e) {
+  if (e instanceof TypeError) {
+    return 'Der Server ist nicht erreichbar. Bitte versuche es später erneut.'
+  }
+  return e.message
+}
+
+function Hinweise({ hinweise }) {
+  const texte = (hinweise || []).map((h) => HINWEIS_TEXTE[h]).filter(Boolean)
+  if (texte.length === 0) {
+    return null
+  }
+  return (
+    <ul>
+      {texte.map((t) => (
+        <li key={t}>{t}</li>
+      ))}
+    </ul>
+  )
+}
 
 function App() {
   const [token, setToken] = useState(null)
+  const [einwilligung, setEinwilligung] = useState(false)
   const [frage, setFrage] = useState(null)
   const [eingabe, setEingabe] = useState('')
   const [auswahl, setAuswahl] = useState([])
@@ -25,7 +51,7 @@ function App() {
         const daten = await antwort.json()
         setOptionenListe(daten.optionen)
       } catch (e) {
-        setFehler(e.message)
+        setFehler(fehlerText(e))
       }
     }
     if (frage && frage.optionen_quelle) {
@@ -50,10 +76,27 @@ function App() {
       }
       const daten = await antwort.json()
       setToken(daten.session_token)
-      await frageLaden(daten.session_token)
+      setEinwilligung(false)
+      setFrage(null)
       setFehler(null)
     } catch (e) {
-      setFehler(e.message)
+      setFehler(fehlerText(e))
+    }
+  }
+
+  async function einwilligungSenden() {
+    try {
+      const antwort = await fetch(`${API}/sessions/${token}/einwilligung`, {
+        method: 'POST',
+      })
+      if (!antwort.ok) {
+        throw new Error('Status ' + antwort.status)
+      }
+      setEinwilligung(true)
+      await frageLaden(token)
+      setFehler(null)
+    } catch (e) {
+      setFehler(fehlerText(e))
     }
   }
 
@@ -66,7 +109,10 @@ function App() {
       })
       if (!antwort.ok) {
         const daten = await antwort.json()
-        throw new Error(daten.detail)
+        if (typeof daten.detail === 'string') {
+          throw new Error(daten.detail)
+        }
+        throw new Error('Ungültige Eingabe')
       }
       setEingabe('')
       setAuswahl([])
@@ -77,7 +123,7 @@ function App() {
       await frageLaden(token)
       setFehler(null)
     } catch (e) {
-      setFehler(e.message)
+      setFehler(fehlerText(e))
     }
   }
 
@@ -110,11 +156,23 @@ function App() {
   return (
     <main>
       <h1>Starboxx Scout</h1>
-      <button onClick={sessionStarten}>Start</button>
-      {token && <p>Token: {token}</p>}
+      {!token && <button onClick={sessionStarten}>Start</button>}
+
+      {token && !einwilligung && (
+        <section>
+          <h2>Datenschutz</h2>
+          <p>
+            Für deine Anmeldung bei Starboxx speichern wir die Angaben, die du in diesem
+            Gespräch machst. Du kannst jede Frage beantworten oder, wenn sie freiwillig
+            ist, überspringen.
+          </p>
+          <button onClick={einwilligungSenden}>Ich stimme zu</button>
+        </section>
+      )}
 
       {frage && !frage.fertig && !frage.gesperrt && (
         <section>
+          <Hinweise hinweise={frage.hinweise} />
           <p>Frage: {frage.label}</p>
 
           {istSocialMedia && (
@@ -205,7 +263,13 @@ function App() {
         </section>
       )}
 
-      {frage && frage.fertig && <p>Fertig!</p>}
+      {frage && frage.fertig && (
+        <section>
+          <h2>Fertig!</h2>
+          <Hinweise hinweise={frage.hinweise} />
+          <p>Danke, deine Angaben sind gespeichert. Wir melden uns bei dir.</p>
+        </section>
+      )}
       {frage && frage.gesperrt && <p>Die Anmeldung ist leider nicht möglich.</p>}
       {fehler && <p>Fehler: {fehler}</p>}
     </main>
