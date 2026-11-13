@@ -20,11 +20,13 @@ function Hinweise({ hinweise }) {
     return null
   }
   return (
-    <ul>
+    <>
       {texte.map((t) => (
-        <li key={t}>{t}</li>
+        <p key={t} className="hinweis">
+          {t}
+        </p>
       ))}
-    </ul>
+    </>
   )
 }
 
@@ -154,125 +156,206 @@ function App() {
   const istSocialMedia = frage && frage.field_id === 'social_media'
 
   return (
-    <main>
-      <h1>Starboxx Scout</h1>
-      {!token && <button onClick={sessionStarten}>Start</button>}
+    <>
+      <header className="kopf">
+        <span className="marke">Starboxx</span>
+        <span className="produkt">Scout</span>
+      </header>
 
-      {token && !einwilligung && (
-        <section>
-          <h2>Datenschutz</h2>
-          <p>
-            Für deine Anmeldung bei Starboxx speichern wir die Angaben, die du in diesem
-            Gespräch machst. Du kannst jede Frage beantworten oder, wenn sie freiwillig
-            ist, überspringen.
-          </p>
-          <button onClick={einwilligungSenden}>Ich stimme zu</button>
-        </section>
-      )}
-
-      {frage && !frage.fertig && !frage.gesperrt && (
-        <section>
-          <Hinweise hinweise={frage.hinweise} />
-          <p>Frage: {frage.label}</p>
-
-          {istSocialMedia && (
+      <main className="seite">
+        <section className="karte">
+          {!token && (
             <>
-              <select value={plattform} onChange={(e) => setPlattform(e.target.value)}>
-                {PLATTFORMEN.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-              <input
-                value={profilname}
-                onChange={(e) => setProfilname(e.target.value)}
-                placeholder="Profilname"
-              />
-              <button onClick={kontoHinzufuegen}>Hinzufügen</button>
-              <ul>
-                {konten.map((k, i) => (
-                  <li key={i}>
-                    {k.plattform}: {k.profilname}
-                  </li>
-                ))}
-              </ul>
-              <button onClick={() => antwortSenden(konten)} disabled={konten.length === 0}>
-                Senden
+              <h1>Willkommen bei Starboxx Scout</h1>
+              <p>
+                Melde dich in wenigen Minuten für die Kartei an. Wir fragen dich Schritt
+                für Schritt.
+              </p>
+              <button className="btn" onClick={sessionStarten}>
+                Start
               </button>
             </>
           )}
 
-          {!istSocialMedia && frage.typ === 'multi_choice' && frage.optionen && (
+          {token && !einwilligung && (
             <>
-              {frage.optionen.map((o) => (
-                <button key={o.id} onClick={() => auswahlUmschalten(o.id)}>
-                  {auswahl.includes(o.id) ? '✓ ' : ''}
-                  {o.label}
+              <h2>Datenschutz</h2>
+              <p>
+                Für deine Anmeldung bei Starboxx speichern wir die Angaben, die du in diesem
+                Gespräch machst. Du kannst jede Frage beantworten oder, wenn sie freiwillig
+                ist, überspringen.
+              </p>
+              <button className="btn" onClick={einwilligungSenden}>
+                Ich stimme zu
+              </button>
+            </>
+          )}
+
+          {frage && !frage.fertig && !frage.gesperrt && (
+            <>
+              <Hinweise hinweise={frage.hinweise} />
+              <h2 className="frage">{frage.label}</h2>
+
+              {istSocialMedia && (
+                <>
+                  <div className="zeile">
+                    <select
+                      className="feld"
+                      aria-label="Plattform"
+                      value={plattform}
+                      onChange={(e) => setPlattform(e.target.value)}
+                    >
+                      {PLATTFORMEN.map((p) => (
+                        <option key={p} value={p}>
+                          {p}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="zeile">
+                    <input
+                      className="feld"
+                      aria-label="Profilname"
+                      value={profilname}
+                      onChange={(e) => setProfilname(e.target.value)}
+                      placeholder="Profilname"
+                    />
+                    <button className="btn btn-zweit" onClick={kontoHinzufuegen}>
+                      Hinzufügen
+                    </button>
+                  </div>
+                  <ul className="konten">
+                    {konten.map((k, i) => (
+                      <li key={i}>
+                        {k.plattform}: {k.profilname}
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    className="btn"
+                    onClick={() => antwortSenden(konten)}
+                    disabled={konten.length === 0}
+                  >
+                    Senden
+                  </button>
+                </>
+              )}
+
+              {!istSocialMedia && frage.typ === 'multi_choice' && frage.optionen && (
+                <>
+                  <div className="chips">
+                    {frage.optionen.map((o) => (
+                      <button
+                        key={o.id}
+                        className={'chip' + (auswahl.includes(o.id) ? ' aktiv' : '')}
+                        aria-pressed={auswahl.includes(o.id)}
+                        onClick={() => auswahlUmschalten(o.id)}
+                      >
+                        {o.label}
+                      </button>
+                    ))}
+                  </div>
+                  <button className="btn" onClick={() => antwortSenden(auswahl)}>
+                    Senden
+                  </button>
+                </>
+              )}
+
+              {!istSocialMedia && frage.typ !== 'multi_choice' && frage.optionen && (
+                <div className="chips">
+                  {frage.optionen.map((o) => (
+                    <button key={o.id} className="chip" onClick={() => antwortSenden(o.id)}>
+                      {o.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {!istSocialMedia && frage.optionen_quelle && (
+                <div className="zeile">
+                  <select
+                    className="feld"
+                    aria-label={frage.label}
+                    value={gewaehlt}
+                    onChange={(e) => setGewaehlt(e.target.value)}
+                  >
+                    <option value="">Bitte wählen</option>
+                    {optionenListe.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    className="btn"
+                    onClick={() => antwortSenden(gewaehlt)}
+                    disabled={!gewaehlt}
+                  >
+                    Senden
+                  </button>
+                </div>
+              )}
+
+              {!istSocialMedia && frage.typ === 'timestamp' && (
+                <button className="btn" onClick={() => antwortSenden(true)}>
+                  Meine Eltern sind einverstanden
                 </button>
-              ))}
-              <button onClick={() => antwortSenden(auswahl)}>Senden</button>
+              )}
+
+              {!istSocialMedia &&
+                !frage.optionen &&
+                !frage.optionen_quelle &&
+                frage.typ !== 'timestamp' && (
+                  <div className="zeile">
+                    <input
+                      className="feld"
+                      aria-label={frage.label}
+                      value={eingabe}
+                      onChange={(e) => setEingabe(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          antwortSenden(wertAusEingabe())
+                        }
+                      }}
+                    />
+                    <button className="btn" onClick={() => antwortSenden(wertAusEingabe())}>
+                      Senden
+                    </button>
+                  </div>
+                )}
+
+              {frage.ueberspringbar && (
+                <div className="aktionen">
+                  <button className="btn btn-link" onClick={() => antwortSenden(null)}>
+                    Überspringen
+                  </button>
+                </div>
+              )}
             </>
           )}
 
-          {!istSocialMedia && frage.typ !== 'multi_choice' && frage.optionen && (
-            frage.optionen.map((o) => (
-              <button key={o.id} onClick={() => antwortSenden(o.id)}>
-                {o.label}
-              </button>
-            ))
+          {frage && frage.fertig && (
+            <div className="erfolg">
+              <h2>Fertig!</h2>
+              <Hinweise hinweise={frage.hinweise} />
+              <p>Danke, deine Angaben sind gespeichert. Wir melden uns bei dir.</p>
+            </div>
           )}
 
-          {!istSocialMedia && frage.optionen_quelle && (
-            <>
-              <select value={gewaehlt} onChange={(e) => setGewaehlt(e.target.value)}>
-                <option value="">Bitte wählen</option>
-                {optionenListe.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-              <button onClick={() => antwortSenden(gewaehlt)} disabled={!gewaehlt}>
-                Senden
-              </button>
-            </>
+          {frage && frage.gesperrt && (
+            <p className="hinweis">Die Anmeldung ist leider nicht möglich.</p>
           )}
 
-          {!istSocialMedia && frage.typ === 'timestamp' && (
-            <button onClick={() => antwortSenden(true)}>
-              Meine Eltern sind einverstanden
-            </button>
-          )}
-
-          {!istSocialMedia &&
-            !frage.optionen &&
-            !frage.optionen_quelle &&
-            frage.typ !== 'timestamp' && (
-              <>
-                <input value={eingabe} onChange={(e) => setEingabe(e.target.value)} />
-                <button onClick={() => antwortSenden(wertAusEingabe())}>Senden</button>
-              </>
-            )}
-
-          {frage.ueberspringbar && (
-            <p>
-              <button onClick={() => antwortSenden(null)}>Überspringen</button>
+          {fehler && (
+            <p className="fehler" role="alert">
+              Fehler: {fehler}
             </p>
           )}
-        </section>
-      )}
 
-      {frage && frage.fertig && (
-        <section>
-          <h2>Fertig!</h2>
-          <Hinweise hinweise={frage.hinweise} />
-          <p>Danke, deine Angaben sind gespeichert. Wir melden uns bei dir.</p>
+          {import.meta.env.DEV && token && <p className="klein">Token: {token}</p>}
         </section>
-      )}
-      {frage && frage.gesperrt && <p>Die Anmeldung ist leider nicht möglich.</p>}
-      {fehler && <p>Fehler: {fehler}</p>}
-    </main>
+      </main>
+    </>
   )
 }
 
