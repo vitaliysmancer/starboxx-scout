@@ -116,3 +116,26 @@ def test_optionen_quelle_fehlt_bei_statischen_optionen():
     zustand = frage_zustand([feld], {}, HEUTE)
     assert zustand["optionen_quelle"] is None
     assert zustand["optionen"] == [{"id": "2", "label": "blond"}]
+
+
+def test_ueberspringbar_bei_freiwilligem_feld():
+    feld = {"field_id": "beruf", "label_de": "Beruf", "type": "text", "required": False}
+    assert frage_zustand([feld], {}, HEUTE)["ueberspringbar"] is True
+
+
+def test_nicht_ueberspringbar_bei_pflichtfeld():
+    feld = {"field_id": "gewicht", "label_de": "Gewicht", "type": "integer", "required": True}
+    assert frage_zustand([feld], {}, HEUTE)["ueberspringbar"] is False
+
+
+def test_uebersprungenes_feld_wird_nicht_nochmal_gefragt():
+    beruf = {"field_id": "beruf", "label_de": "Beruf", "type": "text", "required": False}
+    gewicht = {"field_id": "gewicht", "label_de": "Gewicht", "type": "integer", "required": True}
+    zustand = frage_zustand([beruf, gewicht], {}, HEUTE, uebersprungen=["beruf"])
+    assert zustand["field_id"] == "gewicht"
+
+
+def test_alles_uebersprungen_ist_fertig():
+    beruf = {"field_id": "beruf", "label_de": "Beruf", "type": "text", "required": False}
+    zustand = frage_zustand([beruf], {}, HEUTE, uebersprungen=["beruf"])
+    assert zustand == {"fertig": True, "hinweise": []}

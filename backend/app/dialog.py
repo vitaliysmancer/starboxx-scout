@@ -53,9 +53,19 @@ def ist_optional(feld: dict, antworten: dict) -> bool:
     return False
 
 
-def next_field(felder: list, antworten: dict):
+def darf_uebersprungen(feld: dict, antworten: dict) -> bool:
+    pflicht = feld.get("ask_if")
+    if pflicht and _bedingung_erfuellt(pflicht, antworten):
+        return False
+    angebot = feld.get("offer_if")
+    if angebot and _bedingung_erfuellt(angebot, antworten):
+        return True
+    return not feld.get("required", True)
+
+
+def next_field(felder: list, antworten: dict, uebersprungen=()):
     for feld in felder:
-        if feld["field_id"] in antworten:
+        if feld["field_id"] in antworten or feld["field_id"] in uebersprungen:
             continue
         if is_applicable(feld, antworten):
             return feld

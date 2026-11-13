@@ -1,5 +1,5 @@
 from app.config import settings
-from app.dialog import antworten_ergaenzen, ist_optional, next_field
+from app.dialog import antworten_ergaenzen, darf_uebersprungen, ist_optional, next_field
 from app.optionen import liste_fuer_quelle
 from app.regeln import bmi_warnung, ist_gesperrt
 
@@ -26,14 +26,14 @@ def optionen_quelle_aus_feld(feld: dict):
     return liste_fuer_quelle(feld.get("options_source"))
 
 
-def frage_zustand(felder, antworten, heute) -> dict:
+def frage_zustand(felder, antworten, heute, uebersprungen=()) -> dict:
     antworten = antworten_ergaenzen(antworten, heute)
     if ist_gesperrt(antworten):
         return {"fertig": False, "gesperrt": True}
     hinweise = []
     if bmi_warnung(antworten, limit=settings.bmi_limit):
         hinweise.append("bmi_pruefen")
-    feld = next_field(felder, antworten)
+    feld = next_field(felder, antworten, uebersprungen)
     if feld is None:
         return {"fertig": True, "hinweise": hinweise}
     return {
@@ -45,4 +45,5 @@ def frage_zustand(felder, antworten, heute) -> dict:
         "optionen_quelle": optionen_quelle_aus_feld(feld),
         "hinweise": hinweise,
         "optional": ist_optional(feld, antworten),
+        "ueberspringbar": darf_uebersprungen(feld, antworten),
     }

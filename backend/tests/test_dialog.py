@@ -1,6 +1,12 @@
 from datetime import date
 
-from app.dialog import antworten_ergaenzen, dialog_fields, is_applicable, next_field
+from app.dialog import (
+    antworten_ergaenzen,
+    darf_uebersprungen,
+    dialog_fields,
+    is_applicable,
+    next_field,
+)
 from app.schema import load_schema
 
 KONFEKTION = {
@@ -143,3 +149,77 @@ def test_zustimmung_wird_bei_kind_nicht_gefragt():
 def test_zustimmung_wird_bei_andere_volljaehrig_nicht_gefragt():
     antworten = {"anmeldung_fuer": "andere", "person_ab_18": True}
     assert is_applicable(ZUSTIMMUNG_FELD, antworten) is False
+
+
+def test_next_field_ueberspringt_gemerkte_felder():
+    felder = [
+        {"field_id": "a", "type": "text"},
+        {"field_id": "b", "type": "text"},
+    ]
+    assert next_field(felder, {}, uebersprungen=["a"])["field_id"] == "b"
+
+
+def test_next_field_ohne_uebersprungen_wie_bisher():
+    felder = [{"field_id": "a", "type": "text"}]
+    assert next_field(felder, {})["field_id"] == "a"
+
+
+def test_uebersprungenes_feld_ist_keine_antwort_fuer_abhaengige():
+    felder = [
+        {"field_id": "sprache_1", "type": "single_choice", "required": False},
+        {
+            "field_id": "sprachkenntnis_1",
+            "type": "single_choice",
+            "required": False,
+            "depends_on": "sprache_1",
+        },
+        {"field_id": "ende", "type": "text"},
+    ]
+    assert next_field(felder, {}, uebersprungen=["sprache_1"])["field_id"] == "ende"
+
+
+def test_pflichtfeld_darf_nicht_uebersprungen_werden():
+    feld = {"field_id": "x", "type": "text", "required": True}
+    assert darf_uebersprungen(feld, {}) is False
+
+
+def test_freiwilliges_feld_darf_uebersprungen_werden():
+    feld = {"field_id": "x", "type": "text", "required": False}
+    assert darf_uebersprungen(feld, {}) is True
+
+
+def test_feld_ohne_required_gilt_als_pflicht():
+    feld = {"field_id": "x", "type": "text"}
+    assert darf_uebersprungen(feld, {}) is False
+
+
+def test_feld_mit_erfuellter_pflichtbedingung_darf_nicht_uebersprungen_werden():
+    feld = {
+        "field_id": "konfektion",
+        "type": "single_choice",
+        "required": False,
+        "ask_if": {"field": "taetigkeit", "contains_any": ["3"]},
+    }
+    assert darf_uebersprungen(feld, {"taetigkeit": ["3"]}) is False
+
+
+def test_angebotenes_feld_darf_uebersprungen_werden():
+    feld = {
+        "field_id": "konfektion",
+        "type": "single_choice",
+        "required": False,
+        "ask_if": {"field": "taetigkeit", "contains_any": ["3"]},
+        "offer_if": {"field": "taetigkeit", "contains_any": ["2"]},
+    }
+    assert darf_uebersprungen(feld, {"taetigkeit": ["2"]}) is True
+
+
+def test_zustimmung_der_eltern_darf_nicht_uebersprungen_werden():
+    feld = {
+        "field_id": "zustimmung_eltern_at",
+        "type": "timestamp",
+        "required": False,
+        "ask_if": {"anmeldung_fuer": ["selbst", "andere"], "person_ab_18": False},
+    }
+    antworten = {"anmeldung_fuer": "selbst", "person_ab_18": False}
+    assert darf_uebersprungen(feld, antworten) is False
