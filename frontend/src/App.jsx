@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 
 const API = 'http://127.0.0.1:8000'
+const PLATTFORMEN = ['Instagram', 'TikTok', 'YouTube', 'LinkedIn', 'Facebook']
 
 function App() {
   const [token, setToken] = useState(null)
@@ -9,6 +10,9 @@ function App() {
   const [auswahl, setAuswahl] = useState([])
   const [optionenListe, setOptionenListe] = useState([])
   const [gewaehlt, setGewaehlt] = useState('')
+  const [plattform, setPlattform] = useState(PLATTFORMEN[0])
+  const [profilname, setProfilname] = useState('')
+  const [konten, setKonten] = useState([])
   const [fehler, setFehler] = useState(null)
 
   useEffect(() => {
@@ -67,6 +71,9 @@ function App() {
       setEingabe('')
       setAuswahl([])
       setGewaehlt('')
+      setPlattform(PLATTFORMEN[0])
+      setProfilname('')
+      setKonten([])
       await frageLaden(token)
       setFehler(null)
     } catch (e) {
@@ -89,6 +96,17 @@ function App() {
     }
   }
 
+  function kontoHinzufuegen() {
+    const name = profilname.trim()
+    if (!name) {
+      return
+    }
+    setKonten([...konten, { plattform: plattform, profilname: name }])
+    setProfilname('')
+  }
+
+  const istSocialMedia = frage && frage.field_id === 'social_media'
+
   return (
     <main>
       <h1>Starboxx Scout</h1>
@@ -99,7 +117,35 @@ function App() {
         <section>
           <p>Frage: {frage.label}</p>
 
-          {frage.typ === 'multi_choice' && frage.optionen && (
+          {istSocialMedia && (
+            <>
+              <select value={plattform} onChange={(e) => setPlattform(e.target.value)}>
+                {PLATTFORMEN.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+              <input
+                value={profilname}
+                onChange={(e) => setProfilname(e.target.value)}
+                placeholder="Profilname"
+              />
+              <button onClick={kontoHinzufuegen}>Hinzufügen</button>
+              <ul>
+                {konten.map((k, i) => (
+                  <li key={i}>
+                    {k.plattform}: {k.profilname}
+                  </li>
+                ))}
+              </ul>
+              <button onClick={() => antwortSenden(konten)} disabled={konten.length === 0}>
+                Senden
+              </button>
+            </>
+          )}
+
+          {!istSocialMedia && frage.typ === 'multi_choice' && frage.optionen && (
             <>
               {frage.optionen.map((o) => (
                 <button key={o.id} onClick={() => auswahlUmschalten(o.id)}>
@@ -111,7 +157,7 @@ function App() {
             </>
           )}
 
-          {frage.typ !== 'multi_choice' && frage.optionen && (
+          {!istSocialMedia && frage.typ !== 'multi_choice' && frage.optionen && (
             frage.optionen.map((o) => (
               <button key={o.id} onClick={() => antwortSenden(o.id)}>
                 {o.label}
@@ -119,7 +165,7 @@ function App() {
             ))
           )}
 
-          {frage.optionen_quelle && (
+          {!istSocialMedia && frage.optionen_quelle && (
             <>
               <select value={gewaehlt} onChange={(e) => setGewaehlt(e.target.value)}>
                 <option value="">Bitte wählen</option>
@@ -129,21 +175,32 @@ function App() {
                   </option>
                 ))}
               </select>
-              <button onClick={() => antwortSenden(gewaehlt)}>Senden</button>
+              <button onClick={() => antwortSenden(gewaehlt)} disabled={!gewaehlt}>
+                Senden
+              </button>
             </>
           )}
 
-          {frage.typ === 'timestamp' && (
+          {!istSocialMedia && frage.typ === 'timestamp' && (
             <button onClick={() => antwortSenden(true)}>
               Meine Eltern sind einverstanden
             </button>
           )}
 
-          {!frage.optionen && !frage.optionen_quelle && frage.typ !== 'timestamp' && (
-            <>
-              <input value={eingabe} onChange={(e) => setEingabe(e.target.value)} />
-              <button onClick={() => antwortSenden(wertAusEingabe())}>Senden</button>
-            </>
+          {!istSocialMedia &&
+            !frage.optionen &&
+            !frage.optionen_quelle &&
+            frage.typ !== 'timestamp' && (
+              <>
+                <input value={eingabe} onChange={(e) => setEingabe(e.target.value)} />
+                <button onClick={() => antwortSenden(wertAusEingabe())}>Senden</button>
+              </>
+            )}
+
+          {frage.ueberspringbar && (
+            <p>
+              <button onClick={() => antwortSenden(null)}>Überspringen</button>
+            </p>
           )}
         </section>
       )}
