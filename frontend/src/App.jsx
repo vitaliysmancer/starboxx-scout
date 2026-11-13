@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 const API = 'http://127.0.0.1:8000'
 
@@ -7,7 +7,27 @@ function App() {
   const [frage, setFrage] = useState(null)
   const [eingabe, setEingabe] = useState('')
   const [auswahl, setAuswahl] = useState([])
+  const [optionenListe, setOptionenListe] = useState([])
+  const [gewaehlt, setGewaehlt] = useState('')
   const [fehler, setFehler] = useState(null)
+
+  useEffect(() => {
+    async function optionenLaden() {
+      try {
+        const antwort = await fetch(`${API}/optionen/${frage.optionen_quelle}`)
+        if (!antwort.ok) {
+          throw new Error('Status ' + antwort.status)
+        }
+        const daten = await antwort.json()
+        setOptionenListe(daten.optionen)
+      } catch (e) {
+        setFehler(e.message)
+      }
+    }
+    if (frage && frage.optionen_quelle) {
+      optionenLaden()
+    }
+  }, [frage])
 
   async function frageLaden(sessionToken) {
     const antwort = await fetch(`${API}/sessions/${sessionToken}/fortsetzen`)
@@ -46,6 +66,7 @@ function App() {
       }
       setEingabe('')
       setAuswahl([])
+      setGewaehlt('')
       await frageLaden(token)
       setFehler(null)
     } catch (e) {
@@ -98,13 +119,27 @@ function App() {
             ))
           )}
 
+          {frage.optionen_quelle && (
+            <>
+              <select value={gewaehlt} onChange={(e) => setGewaehlt(e.target.value)}>
+                <option value="">Bitte wählen</option>
+                {optionenListe.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              <button onClick={() => antwortSenden(gewaehlt)}>Senden</button>
+            </>
+          )}
+
           {frage.typ === 'timestamp' && (
             <button onClick={() => antwortSenden(true)}>
               Meine Eltern sind einverstanden
             </button>
           )}
 
-          {!frage.optionen && frage.typ !== 'timestamp' && (
+          {!frage.optionen && !frage.optionen_quelle && frage.typ !== 'timestamp' && (
             <>
               <input value={eingabe} onChange={(e) => setEingabe(e.target.value)} />
               <button onClick={() => antwortSenden(wertAusEingabe())}>Senden</button>
