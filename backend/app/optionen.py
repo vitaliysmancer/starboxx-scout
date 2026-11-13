@@ -6,10 +6,23 @@ OPTIONEN = {
     "konfektion": ("id_konfektion", "konfektion_de"),
 }
 
+# Name aus dem Feldschema (options_source) -> Name der Liste in OPTIONEN
+QUELLE_ZU_LISTE = {
+    "id_sprache": "sprachen",
+    "id_sprachlevel": "sprachlevel",
+    "id_konfektionsgroesse": "konfektionsgroessen",
+    "id_konfektion": "konfektion",
+}
+
 
 def optionen_quelle(name: str):
     """Gibt (Tabelle, Spalte) zurück oder None, wenn der Name unbekannt ist."""
     return OPTIONEN.get(name)
+
+
+def liste_fuer_quelle(options_source):
+    """Übersetzt options_source aus dem Schema in den API-Namen oder None."""
+    return QUELLE_ZU_LISTE.get(options_source)
 
 
 def optionen_formatieren(zeilen):

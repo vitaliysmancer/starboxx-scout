@@ -89,3 +89,30 @@ def test_erste_frage_ist_anmeldung_mit_drei_optionen():
     assert zustand["field_id"] == "anmeldung_fuer"
     assert zustand["typ"] == "single_choice"
     assert [o["id"] for o in zustand["optionen"]] == ["selbst", "kind", "andere"]
+
+
+def test_optionen_quelle_fuer_sprache():
+    feld = {
+        "field_id": "sprache_1",
+        "label_de": "Sprache 1",
+        "type": "single_choice",
+        "required": False,
+        "options_source": "id_sprache",
+    }
+    zustand = frage_zustand([feld], {}, HEUTE)
+    assert zustand["optionen_quelle"] == "sprachen"
+    assert zustand["optionen"] is None
+
+
+def test_optionen_quelle_fehlt_bei_statischen_optionen():
+    feld = {
+        "field_id": "haarfarbe",
+        "label_de": "Haarfarbe",
+        "type": "single_choice",
+        "required": True,
+        "options_source": "id_haarfarbe",
+        "options": [{"value": "2", "label_de": "blond"}],
+    }
+    zustand = frage_zustand([feld], {}, HEUTE)
+    assert zustand["optionen_quelle"] is None
+    assert zustand["optionen"] == [{"id": "2", "label": "blond"}]

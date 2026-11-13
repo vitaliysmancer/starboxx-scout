@@ -2,6 +2,7 @@ import re
 
 from app.optionen import (
     OPTIONEN,
+    liste_fuer_quelle,
     ohne_platzhalter,
     optionen_formatieren,
     optionen_quelle,
@@ -68,3 +69,19 @@ def test_echte_optionen_bleiben_unveraendert():
 
 def test_ohne_platzhalter_leere_liste():
     assert ohne_platzhalter([]) == []
+
+
+def test_liste_fuer_quelle_sprache():
+    assert liste_fuer_quelle("id_sprache") == "sprachen"
+
+
+def test_liste_fuer_quelle_konfektionsgroesse():
+    assert liste_fuer_quelle("id_konfektionsgroesse") == "konfektionsgroessen"
+
+
+def test_liste_fuer_quelle_unbekannt():
+    assert liste_fuer_quelle("id_gibt_es_nicht") is None
+
+
+def test_liste_fuer_quelle_ohne_angabe():
+    assert liste_fuer_quelle(None) is None
