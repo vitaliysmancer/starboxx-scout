@@ -74,7 +74,7 @@ function App() {
       <button onClick={sessionStarten}>Start</button>
       {token && <p>Token: {token}</p>}
 
-      {frage && !frage.fertig && (
+      {frage && !frage.fertig && !frage.gesperrt && (
         <section>
           <p>Frage: {frage.label}</p>
 
@@ -98,7 +98,13 @@ function App() {
             ))
           )}
 
-          {!frage.optionen && (
+          {frage.typ === 'timestamp' && (
+            <button onClick={() => antwortSenden(true)}>
+              Meine Eltern sind einverstanden
+            </button>
+          )}
+
+          {!frage.optionen && frage.typ !== 'timestamp' && (
             <>
               <input value={eingabe} onChange={(e) => setEingabe(e.target.value)} />
               <button onClick={() => antwortSenden(wertAusEingabe())}>Senden</button>
@@ -108,6 +114,7 @@ function App() {
       )}
 
       {frage && frage.fertig && <p>Fertig!</p>}
+      {frage && frage.gesperrt && <p>Die Anmeldung ist leider nicht möglich.</p>}
       {fehler && <p>Fehler: {fehler}</p>}
     </main>
   )
