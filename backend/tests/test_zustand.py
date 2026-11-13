@@ -41,3 +41,51 @@ def test_anmeldung_wird_uebernommen():
 def test_zustimmung_wird_zu_true():
     sitzung = {"anmeldung_fuer": None, "zustimmung_eltern_at": datetime(2026, 11, 12)}
     assert antworten_aus_sitzung(sitzung) == {"zustimmung_eltern_at": True}
+
+
+def test_typ_wird_mitgeliefert():
+    feld = {
+        "field_id": "koerpergroesse",
+        "label_de": "Körpergröße",
+        "type": "integer",
+        "required": True,
+    }
+    zustand = frage_zustand([feld], {}, HEUTE)
+    assert zustand["typ"] == "integer"
+
+
+def test_optionen_aus_dem_schema_kommen_als_id_und_label():
+    feld = {
+        "field_id": "haarfarbe",
+        "label_de": "Haarfarbe",
+        "type": "single_choice",
+        "required": True,
+        "options": [
+            {"value": "2", "label_de": "blond"},
+            {"value": "3", "label_de": "dunkelblond"},
+        ],
+    }
+    zustand = frage_zustand([feld], {}, HEUTE)
+    assert zustand["optionen"] == [
+        {"id": "2", "label": "blond"},
+        {"id": "3", "label": "dunkelblond"},
+    ]
+
+
+def test_ohne_optionen_im_schema_ist_optionen_none():
+    feld = {
+        "field_id": "gewicht",
+        "label_de": "Gewicht",
+        "type": "integer",
+        "required": True,
+    }
+    zustand = frage_zustand([feld], {}, HEUTE)
+    assert zustand["optionen"] is None
+
+
+def test_erste_frage_ist_anmeldung_mit_drei_optionen():
+    felder = dialog_fields(load_schema())
+    zustand = frage_zustand(felder, {}, HEUTE)
+    assert zustand["field_id"] == "anmeldung_fuer"
+    assert zustand["typ"] == "single_choice"
+    assert [o["id"] for o in zustand["optionen"]] == ["selbst", "kind", "andere"]

@@ -13,6 +13,14 @@ def antworten_aus_sitzung(sitzung: dict) -> dict:
     return antworten
 
 
+def optionen_aus_feld(feld: dict):
+    """Varianten aus dem Schema als [{"id", "label"}] oder None, wenn es keine gibt."""
+    optionen = feld.get("options")
+    if not optionen:
+        return None
+    return [{"id": str(o["value"]), "label": o["label_de"]} for o in optionen]
+
+
 def frage_zustand(felder: list[dict], antworten: dict, heute) -> dict:
     antworten = antworten_ergaenzen(antworten, heute)
     if ist_gesperrt(antworten):
@@ -27,6 +35,8 @@ def frage_zustand(felder: list[dict], antworten: dict, heute) -> dict:
         "fertig": False,
         "field_id": feld["field_id"],
         "label": feld.get("label_de"),
+        "typ": feld["type"],
+        "optionen": optionen_aus_feld(feld),
         "hinweise": hinweise,
         "optional": ist_optional(feld, antworten),
     }
