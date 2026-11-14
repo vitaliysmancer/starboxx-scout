@@ -1,8 +1,10 @@
 from datetime import datetime
+from pathlib import Path
 from typing import Any
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.exc import IntegrityError
@@ -12,6 +14,7 @@ from app.config import settings
 from app.cors import origins_aus_text
 from app.db import check_connection
 from app.dialog import darf_uebersprungen, dialog_fields
+from app.fotos import MAX_BYTES, bildart_erkennen, dateiendung, foto_fehler
 from app.llm import BudgetFehler, LLMFehler, get_llm
 from app.mehrfach import (
     antwort_uebernehmen,
@@ -32,6 +35,8 @@ from app.schema import load_schema
 from app.session_db import (
     anmeldung_setzen,
     einwilligung_setzen,
+    foto_anzahl,
+    foto_speichern,
     mehrfach_laden,
     mehrfach_speichern,
     nachricht_speichern,
@@ -317,6 +322,36 @@ def nachrichten_lesen(token: str):
     if zeilen is None:
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
     return {"nachrichten": [{"rolle": rolle, "inhalt": inhalt} for rolle, inhalt in zeilen]}
+
+
+@app.post("/sessions/{token}/fotos")
+def foto_annehmen(token: str, datei: UploadFile = File(...)):
+    sitzung = sitzung_zeile_laden(token)
+    if sitzung is None:
+        raise HTTPException(status_code=404, detail="Session nicht gefunden")
+    if ist_session_gesperrt(sitzung):
+        raise HTTPException(status_code=403, detail="Session gesperrt")
+    anzahl = foto_anzahl(token)
+    if anzahl is None:
+        raise HTTPException(status_code=404, detail="Session nicht gefunden")
+
+    # hoechstens MAX_BYTES + 1 lesen: reicht, um "zu gross" zu erkennen
+    daten = datei.file.read(MAX_BYTES + 1)
+    fehler = foto_fehler(daten, anzahl)
+    if fehler:
+        raise HTTPException(status_code=400, detail=fehler)
+
+    # Original unveraendert speichern (EXIF bleibt erhalten), Name erzeugt der Server
+    art = bildart_erkennen(daten)
+    dateiname = f"{uuid4().hex}.{dateiendung(art)}"
+    ordner = Path(settings.foto_ordner)
+    ordner.mkdir(parents=True, exist_ok=True)
+    pfad = ordner / dateiname
+    pfad.write_bytes(daten)
+    if not foto_speichern(token, dateiname, art, len(daten)):
+        pfad.unlink(missing_ok=True)
+        raise HTTPException(status_code=404, detail="Session nicht gefunden")
+    return {"status": "ok", "anzahl": anzahl + 1}
 
 
 @app.post("/dialog/naechste-frage")

@@ -3,6 +3,7 @@ from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_DATEI = Path(__file__).resolve().parents[2] / ".env"
+STANDARD_FOTO_ORDNER = Path(__file__).resolve().parents[1] / "uploads"
 
 
 class Settings(BaseSettings):
@@ -19,6 +20,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.1-flash-lite"
     bmi_limit: float = 50.0
+    foto_ordner: Path = STANDARD_FOTO_ORDNER
     cors_origins: str = (
         "http://localhost:5173,http://127.0.0.1:5173,"
         "http://localhost:5500,http://127.0.0.1:5500,http://localhost:3000"

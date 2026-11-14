@@ -11,6 +11,13 @@ MEHRFACH_TABELLEN = {
     "social_media": ("profil_social_media", ("plattform", "profilname")),
 }
 
+MIME_TYPEN = {
+    "jpeg": "image/jpeg",
+    "png": "image/png",
+    "webp": "image/webp",
+    "heic": "image/heic",
+}
+
 
 def session_anlegen() -> str:
     token = neues_token()
@@ -285,3 +292,43 @@ def uebersprungen_laden(token: str) -> list[str] | None:
             {"id_session": session[0]},
         ).all()
     return [zeile[0] for zeile in zeilen]
+
+
+def foto_speichern(token: str, dateiname: str, art: str, groesse: int) -> bool:
+    # Tabelle "fotos": pfad ist relativ zum Foto-Ordner aus den Einstellungen
+    with engine.begin() as conn:
+        session = conn.execute(
+            text("SELECT id_session FROM sessions WHERE session_token = :token"),
+            {"token": token},
+        ).first()
+        if session is None:
+            return False
+        conn.execute(
+            text(
+                "INSERT INTO fotos (id_session, dateiname, pfad, mime_typ, groesse_bytes) "
+                "VALUES (:id_session, :dateiname, :pfad, :mime_typ, :groesse)"
+            ),
+            {
+                "id_session": session[0],
+                "dateiname": dateiname,
+                "pfad": dateiname,
+                "mime_typ": MIME_TYPEN[art],
+                "groesse": groesse,
+            },
+        )
+    return True
+
+
+def foto_anzahl(token: str) -> int | None:
+    with engine.connect() as conn:
+        session = conn.execute(
+            text("SELECT id_session FROM sessions WHERE session_token = :token"),
+            {"token": token},
+        ).first()
+        if session is None:
+            return None
+        anzahl = conn.execute(
+            text("SELECT COUNT(*) FROM fotos WHERE id_session = :id_session"),
+            {"id_session": session[0]},
+        ).scalar()
+    return int(anzahl)
