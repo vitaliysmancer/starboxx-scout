@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Fotos from './Fotos.jsx'
 import Standort from './Standort.jsx'
 
@@ -36,6 +36,7 @@ function App() {
   const [token, setToken] = useState(null)
   const [einwilligung, setEinwilligung] = useState(false)
   const [frage, setFrage] = useState(null)
+  const [hinweise, setHinweise] = useState([])
   const [eingabe, setEingabe] = useState('')
   const [auswahl, setAuswahl] = useState([])
   const [optionenListe, setOptionenListe] = useState([])
@@ -44,6 +45,8 @@ function App() {
   const [profilname, setProfilname] = useState('')
   const [konten, setKonten] = useState([])
   const [fehler, setFehler] = useState(null)
+  // Hinweise, die schon einmal angezeigt wurden (kein erneutes Rendern nötig)
+  const gesehenRef = useRef([])
 
   useEffect(() => {
     async function optionenLaden() {
@@ -69,6 +72,10 @@ function App() {
       throw new Error('Status ' + antwort.status)
     }
     const daten = await antwort.json()
+    // jeder Hinweis wird nur einmal angezeigt: bei der ersten Frage, die ihn mitbringt
+    const neu = (daten.hinweise || []).filter((h) => !gesehenRef.current.includes(h))
+    gesehenRef.current = [...gesehenRef.current, ...neu]
+    setHinweise(neu)
     setFrage(daten)
   }
 
@@ -82,6 +89,8 @@ function App() {
       setToken(daten.session_token)
       setEinwilligung(false)
       setFrage(null)
+      setHinweise([])
+      gesehenRef.current = []
       setFehler(null)
     } catch (e) {
       setFehler(fehlerText(e))
@@ -195,7 +204,7 @@ function App() {
 
           {frage && !frage.fertig && !frage.gesperrt && (
             <>
-              <Hinweise hinweise={frage.hinweise} />
+              <Hinweise hinweise={hinweise} />
               <h2 className="frage">{frage.label}</h2>
 
               {istSocialMedia && (
@@ -339,7 +348,7 @@ function App() {
           {frage && frage.fertig && (
             <div className="erfolg">
               <h2>Fertig!</h2>
-              <Hinweise hinweise={frage.hinweise} />
+              <Hinweise hinweise={hinweise} />
               <p>Danke, deine Angaben sind gespeichert. Wir melden uns bei dir.</p>
               <Fotos api={API} token={token} />
               <Standort api={API} token={token} />
