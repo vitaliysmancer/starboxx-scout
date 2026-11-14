@@ -20,7 +20,7 @@ function fehlerFuerCode(code) {
     return 'Der Zugriff auf das Mikrofon wurde nicht erlaubt.'
   }
   if (code === 'no-speech') {
-    return 'Es wurde nichts gehört. Bitte versuche es noch einmal.'
+    return 'Es wurde nichts gehört. Prüfe, ob das richtige Mikrofon eingestellt ist.'
   }
   if (code === 'audio-capture') {
     return 'Es wurde kein Mikrofon gefunden.'
@@ -36,10 +36,15 @@ function Diktat({ onText, onMeldung }) {
   const [status, setStatus] = useState('bereit')
 
   useEffect(() => {
-    // beim Verlassen der Frage die laufende Aufnahme abbrechen
+    // beim Verlassen der Frage die Aufnahme abbrechen und die Handler lösen,
+    // damit kein verspäteter Text in die nächste Frage gelangt
     return () => {
-      if (erkennungRef.current) {
-        erkennungRef.current.abort()
+      const erkennung = erkennungRef.current
+      if (erkennung) {
+        erkennung.onresult = null
+        erkennung.onerror = null
+        erkennung.onend = null
+        erkennung.abort()
       }
     }
   }, [])
@@ -61,28 +66,38 @@ function Diktat({ onText, onMeldung }) {
         }
       }
 
+      // Der Browser meldet während einer Aufnahme mehrfach das bisherige Gesamtergebnis.
+      // Deshalb nur die letzte vollständige Fassung merken und am Ende einmal übergeben.
+      let gesamtText = ''
+      let fehlerAufgetreten = false
+
       const erkennung = new Erkennung()
       erkennung.lang = SPRACHE
       erkennung.processLocally = true
       erkennung.continuous = false
       erkennung.interimResults = false
       erkennung.onresult = (ereignis) => {
-        const text = Array.from(ereignis.results)
+        gesamtText = Array.from(ereignis.results)
           .map((ergebnis) => ergebnis[0].transcript)
           .join(' ')
           .trim()
-        if (text) {
-          onText(text)
-        }
       }
       erkennung.onerror = (ereignis) => {
+        fehlerAufgetreten = true
         onMeldung(fehlerFuerCode(ereignis.error), true)
-        setStatus('bereit')
       }
       erkennung.onend = () => {
         erkennungRef.current = null
         setStatus('bereit')
-        onMeldung(null)
+        if (fehlerAufgetreten) {
+          return // die Fehlermeldung bleibt stehen
+        }
+        if (gesamtText) {
+          onText(gesamtText)
+          onMeldung(null)
+        } else {
+          onMeldung('Es wurde nichts erkannt. Bitte versuche es noch einmal.', true)
+        }
       }
       erkennungRef.current = erkennung
       erkennung.start()
