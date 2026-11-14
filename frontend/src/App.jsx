@@ -2,19 +2,15 @@ import { useState, useEffect, useRef } from 'react'
 import Diktat from './Diktat.jsx'
 import Fotos from './Fotos.jsx'
 import Standort from './Standort.jsx'
+import { fehlerText, serverFehler } from './fehler.js'
 
-const API = 'http://127.0.0.1:8000'
+// Adresse des Servers: beim Bauen für den Server über VITE_API_URL setzen,
+// lokal bleibt es bei der Entwicklungsadresse
+const API = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000'
 const PLATTFORMEN = ['Instagram', 'TikTok', 'YouTube', 'LinkedIn', 'Facebook']
 const HINWEIS_TEXTE = {
   bmi_pruefen:
     'Deine Angaben zu Größe und Gewicht wirken ungewöhnlich. Bitte prüfe sie noch einmal.',
-}
-
-function fehlerText(e) {
-  if (e instanceof TypeError) {
-    return 'Der Server ist nicht erreichbar. Bitte versuche es später erneut.'
-  }
-  return e.message
 }
 
 function Hinweise({ hinweise }) {
@@ -124,11 +120,7 @@ function App() {
         body: JSON.stringify({ field_id: frage.field_id, wert: wert }),
       })
       if (!antwort.ok) {
-        const daten = await antwort.json()
-        if (typeof daten.detail === 'string') {
-          throw new Error(daten.detail)
-        }
-        throw new Error('Ungültige Eingabe')
+        throw await serverFehler(antwort, 'Ungültige Eingabe')
       }
       setEingabe('')
       setMeldung(null)

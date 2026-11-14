@@ -1,22 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { fehlerText, serverFehler } from './fehler.js'
 import './Fotos.css'
 
 const MAX_ANZAHL = 5
-
-function fehlerText(e) {
-  if (e instanceof TypeError) {
-    return 'Der Server ist nicht erreichbar. Bitte versuche es später erneut.'
-  }
-  return e.message
-}
-
-async function serverFehler(antwort, standard) {
-  const daten = await antwort.json().catch(() => ({}))
-  if (typeof daten.detail === 'string') {
-    return new Error(daten.detail)
-  }
-  return new Error(standard)
-}
 
 function Fotos({ api, token }) {
   const kameraRef = useRef(null)
