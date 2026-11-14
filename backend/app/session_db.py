@@ -294,16 +294,17 @@ def uebersprungen_laden(token: str) -> list[str] | None:
     return [zeile[0] for zeile in zeilen]
 
 
-def foto_speichern(token: str, dateiname: str, art: str, groesse: int) -> bool:
+def foto_speichern(token: str, dateiname: str, art: str, groesse: int) -> int | None:
     # Tabelle "fotos": pfad ist relativ zum Foto-Ordner aus den Einstellungen
+    # Rueckgabe: id_fotos des neuen Eintrags, None wenn die Session fehlt
     with engine.begin() as conn:
         session = conn.execute(
             text("SELECT id_session FROM sessions WHERE session_token = :token"),
             {"token": token},
         ).first()
         if session is None:
-            return False
-        conn.execute(
+            return None
+        ergebnis = conn.execute(
             text(
                 "INSERT INTO fotos (id_session, dateiname, pfad, mime_typ, groesse_bytes) "
                 "VALUES (:id_session, :dateiname, :pfad, :mime_typ, :groesse)"
@@ -316,7 +317,7 @@ def foto_speichern(token: str, dateiname: str, art: str, groesse: int) -> bool:
                 "groesse": groesse,
             },
         )
-    return True
+        return int(ergebnis.lastrowid)
 
 
 def foto_anzahl(token: str) -> int | None:
@@ -332,3 +333,29 @@ def foto_anzahl(token: str) -> int | None:
             {"id_session": session[0]},
         ).scalar()
     return int(anzahl)
+
+
+def foto_loeschen(token: str, id_fotos: int) -> str | None:
+    # loescht die Zeile nur, wenn das Foto zu dieser Session gehoert
+    # Rueckgabe: Dateiname (damit die Datei entfernt werden kann), sonst None
+    with engine.begin() as conn:
+        session = conn.execute(
+            text("SELECT id_session FROM sessions WHERE session_token = :token"),
+            {"token": token},
+        ).first()
+        if session is None:
+            return None
+        zeile = conn.execute(
+            text(
+                "SELECT dateiname FROM fotos "
+                "WHERE id_fotos = :id_fotos AND id_session = :id_session"
+            ),
+            {"id_fotos": id_fotos, "id_session": session[0]},
+        ).first()
+        if zeile is None:
+            return None
+        conn.execute(
+            text("DELETE FROM fotos WHERE id_fotos = :id_fotos AND id_session = :id_session"),
+            {"id_fotos": id_fotos, "id_session": session[0]},
+        )
+    return zeile[0]

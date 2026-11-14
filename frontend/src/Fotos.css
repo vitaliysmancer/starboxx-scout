@@ -1,0 +1,69 @@
+.fotos {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border-light);
+  text-align: left;
+}
+
+.fotos h3 {
+  margin: 0 0 0.4em;
+  font-size: 1.05rem;
+  color: var(--color-brand-navy);
+}
+
+.verborgen {
+  display: none;
+}
+
+.vorschau {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0.4rem 0.4rem 0 0;
+}
+
+.vorschau li {
+  position: relative;
+}
+
+.vorschau img {
+  display: block;
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.foto-weg {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--color-text);
+  font: 700 18px/1 Roboto, Helvetica, Arial, sans-serif;
+  cursor: pointer;
+}
+
+.foto-weg:hover {
+  background: var(--color-brand-red);
+  border-color: var(--color-brand-red);
+  color: var(--color-white);
+}
+
+.foto-weg:focus-visible {
+  outline: 2px solid var(--color-brand-red);
+  outline-offset: 2px;
+}
+
+.foto-weg:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

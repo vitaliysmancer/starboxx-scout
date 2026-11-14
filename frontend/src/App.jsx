@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import Fotos from './Fotos.jsx'
 
 const API = 'http://127.0.0.1:8000'
 const PLATTFORMEN = ['Instagram', 'TikTok', 'YouTube', 'LinkedIn', 'Facebook']
@@ -339,6 +340,7 @@ function App() {
               <h2>Fertig!</h2>
               <Hinweise hinweise={frage.hinweise} />
               <p>Danke, deine Angaben sind gespeichert. Wir melden uns bei dir.</p>
+              <Fotos api={API} token={token} />
             </div>
           )}
 

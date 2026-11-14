@@ -36,6 +36,7 @@ from app.session_db import (
     anmeldung_setzen,
     einwilligung_setzen,
     foto_anzahl,
+    foto_loeschen,
     foto_speichern,
     mehrfach_laden,
     mehrfach_speichern,
@@ -61,7 +62,7 @@ app = FastAPI(title="Starboxx Scout")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins_aus_text(settings.cors_origins),
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type"],
 )
 
@@ -348,10 +349,26 @@ def foto_annehmen(token: str, datei: UploadFile = File(...)):
     ordner.mkdir(parents=True, exist_ok=True)
     pfad = ordner / dateiname
     pfad.write_bytes(daten)
-    if not foto_speichern(token, dateiname, art, len(daten)):
+    foto_id = foto_speichern(token, dateiname, art, len(daten))
+    if foto_id is None:
         pfad.unlink(missing_ok=True)
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
-    return {"status": "ok", "anzahl": anzahl + 1}
+    return {"status": "ok", "anzahl": anzahl + 1, "id": foto_id}
+
+
+@app.delete("/sessions/{token}/fotos/{id_fotos}")
+def foto_entfernen(token: str, id_fotos: int):
+    sitzung = sitzung_zeile_laden(token)
+    if sitzung is None:
+        raise HTTPException(status_code=404, detail="Session nicht gefunden")
+    if ist_session_gesperrt(sitzung):
+        raise HTTPException(status_code=403, detail="Session gesperrt")
+    dateiname = foto_loeschen(token, id_fotos)
+    if dateiname is None:
+        raise HTTPException(status_code=404, detail="Foto nicht gefunden")
+    # nur der Dateiname zaehlt: die Datei kann den Foto-Ordner nie verlassen
+    (Path(settings.foto_ordner) / Path(dateiname).name).unlink(missing_ok=True)
+    return {"status": "ok"}
 
 
 @app.post("/dialog/naechste-frage")
