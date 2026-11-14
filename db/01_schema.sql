@@ -221,3 +221,14 @@ CREATE TABLE session_uebersprungen (
     CONSTRAINT fk_session_uebersprungen_session FOREIGN KEY (id_session)
         REFERENCES sessions (id_session) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE session_standort (
+    id_session     INT(11)        NOT NULL,
+    breitengrad    DECIMAL(8,5)   NOT NULL,
+    laengengrad    DECIMAL(8,5)   NOT NULL,
+    genauigkeit_m  INT(11)        NULL,
+    created_at     DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_session),
+    CONSTRAINT fk_session_standort_session FOREIGN KEY (id_session)
+        REFERENCES sessions (id_session) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

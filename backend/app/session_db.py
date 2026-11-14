@@ -359,3 +359,48 @@ def foto_loeschen(token: str, id_fotos: int) -> str | None:
             {"id_fotos": id_fotos, "id_session": session[0]},
         )
     return zeile[0]
+
+
+def standort_speichern(
+    token: str, breite: float, laenge: float, genauigkeit: int | None
+) -> bool:
+    # eine Zeile pro Session: ein neuer Standort ersetzt den alten
+    with engine.begin() as conn:
+        session = conn.execute(
+            text("SELECT id_session FROM sessions WHERE session_token = :token"),
+            {"token": token},
+        ).first()
+        if session is None:
+            return False
+        conn.execute(
+            text(
+                "INSERT INTO session_standort (id_session, breitengrad, laengengrad, genauigkeit_m) "
+                "VALUES (:id_session, :breite, :laenge, :genauigkeit) "
+                "ON DUPLICATE KEY UPDATE breitengrad = VALUES(breitengrad), "
+                "laengengrad = VALUES(laengengrad), genauigkeit_m = VALUES(genauigkeit_m), "
+                "created_at = CURRENT_TIMESTAMP"
+            ),
+            {
+                "id_session": session[0],
+                "breite": breite,
+                "laenge": laenge,
+                "genauigkeit": genauigkeit,
+            },
+        )
+    return True
+
+
+def standort_loeschen(token: str) -> bool:
+    # Rueckgabe False nur, wenn die Session fehlt; "kein Standort da" ist kein Fehler
+    with engine.begin() as conn:
+        session = conn.execute(
+            text("SELECT id_session FROM sessions WHERE session_token = :token"),
+            {"token": token},
+        ).first()
+        if session is None:
+            return False
+        conn.execute(
+            text("DELETE FROM session_standort WHERE id_session = :id_session"),
+            {"id_session": session[0]},
+        )
+    return True
