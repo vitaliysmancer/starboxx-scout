@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import Diktat from './Diktat.jsx'
 import Fotos from './Fotos.jsx'
 import Standort from './Standort.jsx'
 
@@ -38,6 +39,7 @@ function App() {
   const [frage, setFrage] = useState(null)
   const [hinweise, setHinweise] = useState([])
   const [eingabe, setEingabe] = useState('')
+  const [meldung, setMeldung] = useState(null)
   const [auswahl, setAuswahl] = useState([])
   const [optionenListe, setOptionenListe] = useState([])
   const [gewaehlt, setGewaehlt] = useState('')
@@ -90,6 +92,7 @@ function App() {
       setEinwilligung(false)
       setFrage(null)
       setHinweise([])
+      setMeldung(null)
       gesehenRef.current = []
       setFehler(null)
     } catch (e) {
@@ -128,6 +131,7 @@ function App() {
         throw new Error('Ungültige Eingabe')
       }
       setEingabe('')
+      setMeldung(null)
       setAuswahl([])
       setGewaehlt('')
       setPlattform(PLATTFORMEN[0])
@@ -145,6 +149,15 @@ function App() {
       return Number(eingabe)
     }
     return eingabe
+  }
+
+  function textAnfuegen(text) {
+    // diktierter Text wird an die Eingabe angehängt, gesendet wird erst per Knopf
+    setEingabe((alt) => (alt ? alt + ' ' : '') + text)
+  }
+
+  function meldungSetzen(text, istFehler) {
+    setMeldung(text ? { text: text, fehler: Boolean(istFehler) } : null)
   }
 
   function auswahlUmschalten(id) {
@@ -317,22 +330,34 @@ function App() {
                 !frage.optionen &&
                 !frage.optionen_quelle &&
                 frage.typ !== 'timestamp' && (
-                  <div className="zeile">
-                    <input
-                      className="feld"
-                      aria-label={frage.label}
-                      value={eingabe}
-                      onChange={(e) => setEingabe(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          antwortSenden(wertAusEingabe())
-                        }
-                      }}
-                    />
-                    <button className="btn" onClick={() => antwortSenden(wertAusEingabe())}>
-                      Senden
-                    </button>
-                  </div>
+                  <>
+                    <div className="zeile">
+                      <input
+                        className="feld"
+                        aria-label={frage.label}
+                        value={eingabe}
+                        onChange={(e) => setEingabe(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            antwortSenden(wertAusEingabe())
+                          }
+                        }}
+                      />
+                      <Diktat
+                        key={frage.field_id}
+                        onText={textAnfuegen}
+                        onMeldung={meldungSetzen}
+                      />
+                      <button className="btn" onClick={() => antwortSenden(wertAusEingabe())}>
+                        Senden
+                      </button>
+                    </div>
+                    {meldung && (
+                      <p className={meldung.fehler ? 'fehler' : 'klein'} role="status">
+                        {meldung.text}
+                      </p>
+                    )}
+                  </>
                 )}
 
               {frage.ueberspringbar && (

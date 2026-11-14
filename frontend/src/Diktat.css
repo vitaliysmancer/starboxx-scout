@@ -1,0 +1,22 @@
+.mikro {
+  flex: 0 0 auto;
+  width: 48px;
+  padding: 0;
+}
+
+.mikro svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.mikro.aktiv {
+  background: var(--color-brand-red);
+  border-color: var(--color-brand-red);
+  color: var(--color-white);
+}
+
+.mikro.aktiv:hover {
+  background: var(--color-brand-red-dark);
+  border-color: var(--color-brand-red-dark);
+}
