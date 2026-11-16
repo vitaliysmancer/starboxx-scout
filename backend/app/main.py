@@ -50,14 +50,12 @@ from app.session_db import (
     session_anlegen,
     sitzung_zeile_laden,
     sperre_setzen,
-    standort_loeschen,
-    standort_speichern,
     uebersprungen_laden,
     uebersprungen_speichern,
     zustimmung_setzen,
 )
 from app.sitzung import ist_session_gesperrt, ist_verworfen
-from app.standort import standort_fehler, standort_runden
+from app.standort import standort_fehler
 from app.validation import validate_value
 from app.zustand import antworten_aus_sitzung, frage_zustand
 
@@ -91,12 +89,6 @@ class AntwortEingabe(BaseModel):
 
 class NachrichtEingabe(BaseModel):
     inhalt: str
-
-
-class StandortEingabe(BaseModel):
-    breitengrad: float
-    laengengrad: float
-    genauigkeit_m: float | None = None
 
 
 class KoordinatenEingabe(BaseModel):
@@ -383,36 +375,6 @@ def foto_entfernen(token: str, id_fotos: int):
         raise HTTPException(status_code=404, detail="Foto nicht gefunden")
     # nur der Dateiname zaehlt: die Datei kann den Foto-Ordner nie verlassen
     (Path(settings.foto_ordner) / Path(dateiname).name).unlink(missing_ok=True)
-    return {"status": "ok"}
-
-
-@app.post("/sessions/{token}/standort")
-def standort_annehmen(token: str, eingabe: StandortEingabe):
-    sitzung = sitzung_zeile_laden(token)
-    if sitzung is None:
-        raise HTTPException(status_code=404, detail="Session nicht gefunden")
-    if ist_session_gesperrt(sitzung):
-        raise HTTPException(status_code=403, detail="Session gesperrt")
-    fehler = standort_fehler(eingabe.breitengrad, eingabe.laengengrad, eingabe.genauigkeit_m)
-    if fehler:
-        raise HTTPException(status_code=400, detail=fehler)
-    # gespeichert wird nur der gerundete Standort (etwa 100 m genau)
-    breite, laenge = standort_runden(eingabe.breitengrad, eingabe.laengengrad)
-    genauigkeit = None if eingabe.genauigkeit_m is None else round(eingabe.genauigkeit_m)
-    if not standort_speichern(token, breite, laenge, genauigkeit):
-        raise HTTPException(status_code=404, detail="Session nicht gefunden")
-    return {"status": "ok"}
-
-
-@app.delete("/sessions/{token}/standort")
-def standort_entfernen(token: str):
-    sitzung = sitzung_zeile_laden(token)
-    if sitzung is None:
-        raise HTTPException(status_code=404, detail="Session nicht gefunden")
-    if ist_session_gesperrt(sitzung):
-        raise HTTPException(status_code=403, detail="Session gesperrt")
-    if not standort_loeschen(token):
-        raise HTTPException(status_code=404, detail="Session nicht gefunden")
     return {"status": "ok"}
 
 

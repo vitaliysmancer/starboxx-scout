@@ -69,8 +69,8 @@ def test_fehler_des_adressdienstes_ergibt_502(client, monkeypatch):
 
 
 def test_koordinaten_werden_nicht_gespeichert(client, monkeypatch):
-    gespeichert = []
-    monkeypatch.setattr(main, "standort_speichern", lambda *args: gespeichert.append(args))
     monkeypatch.setattr(main, "adresse_suchen", lambda breite, laenge: None)
     client.post(URL, json=KOORDINATEN)
-    assert gespeichert == []
+    # es gibt weder eine Speicherfunktion noch eine Route fuer Standorte
+    assert not hasattr(main, "standort_speichern")
+    assert client.post("/sessions/abc/standort", json=KOORDINATEN).status_code in (404, 405)
