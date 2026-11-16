@@ -34,8 +34,8 @@ def test_sitzung_ohne_angaben_ist_leer():
 
 
 def test_anmeldung_wird_uebernommen():
-    sitzung = {"anmeldung_fuer": "andere", "zustimmung_eltern_at": None}
-    assert antworten_aus_sitzung(sitzung) == {"anmeldung_fuer": "andere"}
+    sitzung = {"anmeldung_fuer": "kind", "zustimmung_eltern_at": None}
+    assert antworten_aus_sitzung(sitzung) == {"anmeldung_fuer": "kind"}
 
 
 def test_zustimmung_wird_zu_true():
@@ -83,12 +83,12 @@ def test_ohne_optionen_im_schema_ist_optionen_none():
     assert zustand["optionen"] is None
 
 
-def test_erste_frage_ist_anmeldung_mit_drei_optionen():
+def test_erste_frage_ist_anmeldung_mit_zwei_optionen():
     felder = dialog_fields(load_schema())
     zustand = frage_zustand(felder, {}, HEUTE)
     assert zustand["field_id"] == "anmeldung_fuer"
     assert zustand["typ"] == "single_choice"
-    assert [o["id"] for o in zustand["optionen"]] == ["selbst", "kind", "andere"]
+    assert [o["id"] for o in zustand["optionen"]] == ["selbst", "kind"]
 
 
 def test_optionen_quelle_fuer_sprache():

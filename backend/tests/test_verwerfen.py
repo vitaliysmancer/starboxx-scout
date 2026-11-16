@@ -32,11 +32,6 @@ def test_selbst_minderjaehrig_mit_zustimmung_bleibt():
     assert ist_verworfen({}, sitzung, "geburtsdatum", KIND, HEUTE) is False
 
 
-def test_andere_aber_erwachsene_person_wird_verworfen():
-    sitzung = {"anmeldung_fuer": "andere"}
-    assert ist_verworfen({}, sitzung, "geburtsdatum", ERWACHSEN, HEUTE) is True
-
-
 def test_ohne_anmeldung_fuer_noch_nichts_zu_pruefen():
     assert ist_verworfen({}, {}, "geburtsdatum", ERWACHSEN, HEUTE) is False
 

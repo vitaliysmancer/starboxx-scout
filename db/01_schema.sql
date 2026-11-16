@@ -90,7 +90,7 @@ CREATE TABLE sessions (
     session_token         VARCHAR(64)   NOT NULL,
     status                ENUM('in_progress','completed','synced')    NOT NULL DEFAULT 'in_progress',
     einwilligung_at       DATETIME      NULL,
-    anmeldung_fuer        ENUM('selbst','kind','andere')              NULL,
+    anmeldung_fuer        ENUM('selbst','kind')              NULL,
     zustimmung_eltern_at  DATETIME      NULL,
     gesperrt_at           DATETIME      NULL,
     updated_at            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

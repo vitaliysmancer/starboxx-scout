@@ -1,4 +1,4 @@
-GUELTIGE_ANMELDUNGEN = ("selbst", "kind", "andere")
+GUELTIGE_ANMELDUNGEN = ("selbst", "kind")
 BMI_LIMIT = 50
 
 
@@ -12,9 +12,8 @@ def darf_weiter(anmeldung_fuer: str, ab_18: bool, zustimmung_eltern: bool) -> bo
             return True
         return zustimmung_eltern  # unter 18: nur mit Zustimmung der Eltern
 
-    if anmeldung_fuer in ("kind", "andere"):
+    if anmeldung_fuer == "kind":
         return not ab_18  # nur wenn die Person unter 18 ist
-        # TODO: bei "andere" noch Erziehungsberechtigte klären (offen)
 
     return False  # unbekannter Wert
 

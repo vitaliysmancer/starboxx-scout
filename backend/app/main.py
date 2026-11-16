@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.exc import IntegrityError
 
+from app.adresse import AdressFehler, adresse_suchen
 from app.anweisung import anweisung_fuer_antworten
 from app.config import settings
 from app.cors import origins_aus_text
@@ -96,6 +97,11 @@ class StandortEingabe(BaseModel):
     breitengrad: float
     laengengrad: float
     genauigkeit_m: float | None = None
+
+
+class KoordinatenEingabe(BaseModel):
+    breitengrad: float
+    laengengrad: float
 
 
 def antworten_sammeln(token: str, sitzung: dict) -> dict | None:
@@ -408,6 +414,24 @@ def standort_entfernen(token: str):
     if not standort_loeschen(token):
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
     return {"status": "ok"}
+
+
+@app.post("/sessions/{token}/adresse-vorschlag")
+def adresse_vorschlagen(token: str, eingabe: KoordinatenEingabe):
+    sitzung = sitzung_zeile_laden(token)
+    if sitzung is None:
+        raise HTTPException(status_code=404, detail="Session nicht gefunden")
+    if ist_session_gesperrt(sitzung):
+        raise HTTPException(status_code=403, detail="Session gesperrt")
+    fehler = standort_fehler(eingabe.breitengrad, eingabe.laengengrad)
+    if fehler:
+        raise HTTPException(status_code=400, detail=fehler)
+    # die Koordinaten gehen nur an den Adressdienst und werden nicht gespeichert
+    try:
+        vorschlag = adresse_suchen(eingabe.breitengrad, eingabe.laengengrad)
+    except AdressFehler:
+        raise HTTPException(status_code=502, detail="Adressdienst nicht erreichbar")
+    return {"vorschlag": vorschlag}
 
 
 @app.post("/dialog/naechste-frage")

@@ -21,12 +21,5 @@ def test_kind_ab_18_ohne_zustimmung():
     assert darf_weiter("kind", True, False) is False
 
 
-def test_andere_ab_18_ohne_zustimmung():
-    assert darf_weiter("andere", True, False) is False
-
-
-def test_andere_unter_18_ohne_zustimmung():
-    assert darf_weiter("andere", False, False) is True
-
 def test_unbekannter_wert():
     assert darf_weiter("xyz", False, False) is False

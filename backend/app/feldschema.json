@@ -668,10 +668,6 @@
           {
             "value": "kind",
             "label_de": "Für mein Kind"
-          },
-          {
-            "value": "andere",
-            "label_de": "Für eine andere Person"
           }
         ],
         "note": "Wird direkt nach der Einwilligung gefragt, vor allen Profilangaben."
@@ -694,10 +690,10 @@
         "required": false,
         "required_in_portal": false,
         "ask_if": {
-          "anmeldung_fuer": ["selbst", "andere"],
+          "anmeldung_fuer": "selbst",
           "person_ab_18": false
         },
-        "note": "Zeitpunkt, an dem zugesichert wird, dass die Erziehungsberechtigten einverstanden sind (Chip „Meine Eltern sind einverstanden“); gefragt bei „selbst“ und bei „andere“, jeweils nur wenn die Person unter 18 ist (v0.8, Auskunft des Praxisbetreuers vom 10.11.2026). Gilt als glaubhafte Versicherung, wird nicht weiter geprüft. Wortlaut und Chip vom Praxisbetreuer am 04.11.2026 bestätigt."
+        "note": "Zeitpunkt, an dem zugesichert wird, dass die Erziehungsberechtigten einverstanden sind (Chip „Meine Eltern sind einverstanden“); gefragt nur bei „selbst“, wenn die Person unter 18 ist (v0.9, Auskunft des Praxisbetreuers vom 15.11.2026; bei „kind“ meldet ein Elternteil an). Gilt als glaubhafte Versicherung, wird nicht weiter geprüft. Wortlaut und Chip vom Praxisbetreuer am 04.11.2026 bestätigt."
       },
       {
         "field_id": "anmeldung_regel",
@@ -709,7 +705,7 @@
           "person_ab_18",
           "zustimmung_eltern_at"
         ],
-        "rule": "selbst und ab 18: weiter. selbst und unter 18: weiter nur mit Zusicherung der Eltern. kind: weiter nur wenn das Kind unter 18 ist. andere: weiter nur wenn die Person unter 18 ist und die Erziehungsberechtigten zustimmen (Zusicherung über den Chip). Sonst endet das Gespräch, es werden keine Profilangaben gespeichert (auch das eingegebene Geburtsdatum nicht).",
+        "rule": "selbst und ab 18: weiter. selbst und unter 18: weiter nur mit Zusicherung der Eltern. kind: weiter nur wenn das Kind unter 18 ist. Sonst endet das Gespräch, es werden keine Profilangaben gespeichert (auch das eingegebene Geburtsdatum nicht).",
         "action": "stop",
         "note": "Praxisbetreuer 31.10.2026: Personen ab 18 melden sich selbst an; Elternteil kann für ein Kind anmelden; Minderjähriger braucht glaubhafte Zustimmung der Eltern."
       }
@@ -752,5 +748,10 @@
   "_aenderungen_v0_8": [
     "zustimmung_eltern_at: ask_if jetzt anmeldung_fuer selbst oder andere (Liste), jeweils nur bei Person unter 18 (Praxisbetreuer 10.11.2026)",
     "anmeldung_regel: andere nur bei Person unter 18 mit Zustimmung der Erziehungsberechtigten; Hinweis „klären“ entfernt"
+  ],
+  "_aenderungen_v0_9": [
+    "anmeldung_fuer: Option andere entfernt, nur noch selbst und kind (Praxisbetreuer 15.11.2026)",
+    "zustimmung_eltern_at: ask_if nur noch anmeldung_fuer selbst, bei Person unter 18",
+    "anmeldung_regel: Regel für andere entfällt"
   ]
 }

@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.1-flash-lite"
     bmi_limit: float = 50.0
     foto_ordner: Path = STANDARD_FOTO_ORDNER
+    nominatim_url: str = "https://nominatim.openstreetmap.org/reverse"
+    nominatim_user_agent: str = "StarboxxScout/1.0 (Starboxx GmbH & Co. KG)"
     cors_origins: str = (
         "http://localhost:5173,http://127.0.0.1:5173,"
         "http://localhost:5500,http://127.0.0.1:5500,http://localhost:3000"
