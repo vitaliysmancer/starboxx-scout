@@ -148,6 +148,11 @@ function App() {
     setEingabe((alt) => (alt ? alt + ' ' : '') + text)
   }
 
+  function adresseUebernehmen(text) {
+    // der Adressvorschlag ersetzt die Eingabe, bestätigt wird erst per Knopf
+    setEingabe(text)
+  }
+
   function meldungSetzen(text, istFehler) {
     setMeldung(text ? { text: text, fehler: Boolean(istFehler) } : null)
   }
@@ -349,6 +354,9 @@ function App() {
                         {meldung.text}
                       </p>
                     )}
+                    {frage.field_id === 'strasse_hausnummer' && (
+                      <Standort api={API} token={token} onAdresse={adresseUebernehmen} />
+                    )}
                   </>
                 )}
 
@@ -368,7 +376,6 @@ function App() {
               <Hinweise hinweise={hinweise} />
               <p>Danke, deine Angaben sind gespeichert. Wir melden uns bei dir.</p>
               <Fotos api={API} token={token} />
-              <Standort api={API} token={token} />
             </div>
           )}
 

@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { fehlerText, serverFehler } from './fehler.js'
+import { serverFehler, fehlerText } from './fehler.js'
 import './Standort.css'
 
 function positionHolen() {
   return new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(resolve, reject, {
-      timeout: 10000,
-      maximumAge: 60000,
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 0,
     })
   })
 }
@@ -25,49 +26,43 @@ function standortFehlerText(e) {
   return fehlerText(e)
 }
 
-function Standort({ api, token }) {
-  const [gespeichert, setGespeichert] = useState(false)
+function Standort({ api, token, onAdresse }) {
   const [laeuft, setLaeuft] = useState(false)
-  const [fehler, setFehler] = useState(null)
+  const [meldung, setMeldung] = useState(null)
 
-  async function teilen() {
-    setFehler(null)
+  async function verwenden() {
+    setMeldung(null)
     setLaeuft(true)
     try {
       const position = await positionHolen()
-      const antwort = await fetch(`${api}/sessions/${token}/standort`, {
+      const antwort = await fetch(`${api}/sessions/${token}/adresse-vorschlag`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           breitengrad: position.coords.latitude,
           laengengrad: position.coords.longitude,
-          genauigkeit_m: position.coords.accuracy,
         }),
       })
       if (!antwort.ok) {
-        throw await serverFehler(antwort, 'Der Standort konnte nicht gespeichert werden')
+        throw await serverFehler(antwort, 'Die Adresse konnte nicht ermittelt werden')
       }
-      setGespeichert(true)
-    } catch (e) {
-      setFehler(standortFehlerText(e))
-    } finally {
-      setLaeuft(false)
-    }
-  }
-
-  async function entfernen() {
-    setFehler(null)
-    setLaeuft(true)
-    try {
-      const antwort = await fetch(`${api}/sessions/${token}/standort`, {
-        method: 'DELETE',
+      const daten = await antwort.json()
+      if (!daten.vorschlag) {
+        setMeldung({
+          text: 'Zu deinem Standort wurde keine Adresse gefunden. Bitte gib sie selbst ein.',
+          fehler: true,
+        })
+        return
+      }
+      onAdresse(daten.vorschlag.strasse_hausnummer)
+      const ort = [daten.vorschlag.plz, daten.vorschlag.ort].filter(Boolean).join(' ')
+      const wo = ort ? `Adresse in ${ort} gefunden. ` : ''
+      setMeldung({
+        text: `${wo}Bitte prüfe Straße und Hausnummer und bestätige mit „Senden“.`,
+        fehler: false,
       })
-      if (!antwort.ok) {
-        throw await serverFehler(antwort, 'Der Standort konnte nicht entfernt werden')
-      }
-      setGespeichert(false)
     } catch (e) {
-      setFehler(fehlerText(e))
+      setMeldung({ text: standortFehlerText(e), fehler: true })
     } finally {
       setLaeuft(false)
     }
@@ -78,38 +73,22 @@ function Standort({ api, token }) {
   }
 
   return (
-    <section className="standort">
-      <h3>Standort teilen (freiwillig)</h3>
-      <p>
-        Wir speichern nur einen ungefähren Standort (auf etwa 100 Meter gerundet), keine
-        genaue Adresse. Dein Browser fragt dich vorher um Erlaubnis.
+    <div className="standort">
+      <button type="button" className="btn btn-zweit" onClick={verwenden} disabled={laeuft}>
+        {laeuft ? 'Standort wird ermittelt…' : 'Standort verwenden'}
+      </button>
+      <p className="klein">
+        Dein Standort wird einmal an einen Adressdienst geschickt und nicht gespeichert.{' '}
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+          © OpenStreetMap-Mitwirkende
+        </a>
       </p>
-
-      {!gespeichert && (
-        <div className="zeile">
-          <button className="btn" onClick={teilen} disabled={laeuft}>
-            Standort teilen
-          </button>
-        </div>
-      )}
-
-      {gespeichert && (
-        <div className="zeile">
-          <span className="standort-status">Standort gespeichert.</span>
-          <button className="btn btn-zweit" onClick={entfernen} disabled={laeuft}>
-            Entfernen
-          </button>
-        </div>
-      )}
-
-      {laeuft && <p className="klein">Bitte warten…</p>}
-
-      {fehler && (
-        <p className="fehler" role="alert">
-          Fehler: {fehler}
+      {meldung && (
+        <p className={meldung.fehler ? 'fehler' : 'klein'} role="status">
+          {meldung.text}
         </p>
       )}
-    </section>
+    </div>
   )
 }
 

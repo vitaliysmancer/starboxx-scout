@@ -1,20 +1,7 @@
 .standort {
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--color-border-light);
-  text-align: left;
+  margin-top: 0.75rem;
 }
 
-.standort h3 {
-  margin: 0 0 0.4em;
-  font-size: 1.05rem;
-  color: var(--color-brand-navy);
-}
-
-.standort-status {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  font-weight: 700;
-  color: var(--color-brand-navy);
+.standort .klein {
+  margin: 0.4rem 0 0;
 }
