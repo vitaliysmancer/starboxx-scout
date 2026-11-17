@@ -8,6 +8,8 @@ import { fehlerText, serverFehler } from './fehler.js'
 // lokal bleibt es bei der Entwicklungsadresse
 const API = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000'
 const PLATTFORMEN = ['Instagram', 'TikTok', 'YouTube', 'LinkedIn', 'Facebook']
+// so lange wartet die Oberfläche auf die KI, danach bleibt der Text aus dem Schema
+const KI_TIMEOUT_MS = 15000
 const HINWEIS_TEXTE = {
   bmi_pruefen:
     'Deine Angaben zu Größe und Gewicht wirken ungewöhnlich. Bitte prüfe sie noch einmal.',
@@ -43,8 +45,13 @@ function App() {
   const [profilname, setProfilname] = useState('')
   const [konten, setKonten] = useState([])
   const [fehler, setFehler] = useState(null)
+  // von der KI formulierte Frage: { feldId, text }
+  const [ki, setKi] = useState(null)
   // Hinweise, die schon einmal angezeigt wurden (kein erneutes Rendern nötig)
   const gesehenRef = useRef([])
+  // aktuelle Frage und ob die KI schon begrüßt hat (ohne erneutes Rendern)
+  const feldRef = useRef(null)
+  const kiGestartetRef = useRef(false)
 
   useEffect(() => {
     async function optionenLaden() {
@@ -64,6 +71,34 @@ function App() {
     }
   }, [frage])
 
+  async function kiFormulieren(sessionToken, feldId, nachricht) {
+    // Die KI formuliert nur die Frage. Gesendet wird nie eine Antwort der Person,
+    // sondern nur "Hallo" bzw. "Weiter". Bei jedem Fehler bleibt der Text aus dem Schema.
+    const abbruch = new AbortController()
+    const timer = setTimeout(() => abbruch.abort(), KI_TIMEOUT_MS)
+    try {
+      const antwort = await fetch(`${API}/sessions/${sessionToken}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ inhalt: nachricht }),
+        signal: abbruch.signal,
+      })
+      if (!antwort.ok) {
+        return
+      }
+      const daten = await antwort.json()
+      const text = (daten.antwort || '').trim()
+      // nur anzeigen, wenn die Person noch bei derselben Frage ist
+      if (text && feldRef.current === feldId) {
+        setKi({ feldId: feldId, text: text })
+      }
+    } catch {
+      // KI nicht erreichbar oder zu langsam: der Schema-Text bleibt stehen
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
   async function frageLaden(sessionToken) {
     const antwort = await fetch(`${API}/sessions/${sessionToken}/fortsetzen`)
     if (!antwort.ok) {
@@ -75,6 +110,15 @@ function App() {
     gesehenRef.current = [...gesehenRef.current, ...neu]
     setHinweise(neu)
     setFrage(daten)
+
+    // bei einer neuen Frage die KI um eine freundliche Formulierung bitten (ohne zu warten)
+    const neueFrage = daten.field_id && daten.field_id !== feldRef.current
+    feldRef.current = daten.field_id ?? null
+    if (neueFrage && !daten.fertig && !daten.gesperrt) {
+      const nachricht = kiGestartetRef.current ? 'Weiter' : 'Hallo'
+      kiGestartetRef.current = true
+      kiFormulieren(sessionToken, daten.field_id, nachricht)
+    }
   }
 
   async function sessionStarten() {
@@ -89,7 +133,10 @@ function App() {
       setFrage(null)
       setHinweise([])
       setMeldung(null)
+      setKi(null)
       gesehenRef.current = []
+      feldRef.current = null
+      kiGestartetRef.current = false
       setFehler(null)
     } catch (e) {
       setFehler(fehlerText(e))
@@ -175,6 +222,9 @@ function App() {
   }
 
   const istSocialMedia = frage && frage.field_id === 'social_media'
+  // Text der KI, solange er zur aktuellen Frage passt, sonst der Text aus dem Schema
+  const frageText =
+    frage && ki && ki.feldId === frage.field_id ? ki.text : frage ? frage.label : ''
 
   return (
     <>
@@ -215,7 +265,7 @@ function App() {
           {frage && !frage.fertig && !frage.gesperrt && (
             <>
               <Hinweise hinweise={hinweise} />
-              <h2 className="frage">{frage.label}</h2>
+              <h2 className="frage">{frageText}</h2>
 
               {istSocialMedia && (
                 <>
