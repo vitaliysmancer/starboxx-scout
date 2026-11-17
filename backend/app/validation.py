@@ -1,6 +1,22 @@
 import re
 from datetime import date, datetime
 
+import phonenumbers
+
+# Standardregion für Nummern ohne Ländervorwahl (z. B. 0170 1234567)
+TELEFON_REGION = "DE"
+
+# lokaler Teil: Buchstaben, Ziffern und die üblichen Sonderzeichen
+# Domain: Teile aus Buchstaben/Ziffern/Bindestrich (nicht am Rand), Endung nur Buchstaben
+_EMAIL = re.compile(
+    r"[\w.!#$%&'*+/=?^`{|}~-]+"
+    r"@"
+    r"(?:[^\W_](?:(?:[^\W_]|-)*[^\W_])?\.)+"
+    r"[^\W\d_]{2,}"
+)
+EMAIL_MAX_LAENGE = 254
+EMAIL_LOKAL_MAX_LAENGE = 64
+
 
 def validate_value(field: dict, value) -> str | None:
     """None = Wert ist in Ordnung, sonst Fehlermeldung auf Deutsch."""
@@ -17,6 +33,8 @@ def validate_value(field: dict, value) -> str | None:
         return _check_multi(field, value)
     if t == "phone":
         return _check_phone(value)
+    if t == "email":
+        return _check_email(value)
     if t == "boolean":
         return _check_boolean(value)
     if t == "timestamp":
@@ -103,9 +121,38 @@ def _check_phone(value) -> str | None:
     if not isinstance(value, str):
         return "Bitte eine Telefonnummer angeben."
 
-    bereinigt = re.sub(r"[ \-/()]", "", value)
-    if not re.fullmatch(r"\+?\d{6,15}", bereinigt):
-        return "Bitte eine gültige Telefonnummer angeben."
+    fehler = "Bitte eine gültige Telefonnummer angeben."
+
+    # Buchstaben ("0170 ABCDEFG") würde die Bibliothek als Wunschnummer umrechnen
+    if re.search(r"[^\W\d_]", value):
+        return fehler
+
+    try:
+        nummer = phonenumbers.parse(value, TELEFON_REGION)
+    except phonenumbers.NumberParseException:
+        return fehler
+
+    if not phonenumbers.is_valid_number(nummer):
+        return fehler
+
+    return None
+
+
+def _check_email(value) -> str | None:
+    if not isinstance(value, str):
+        return "Bitte eine E-Mail-Adresse angeben."
+
+    fehler = "Bitte eine gültige E-Mail-Adresse angeben."
+    adresse = value.strip()
+
+    if len(adresse) > EMAIL_MAX_LAENGE or not _EMAIL.fullmatch(adresse):
+        return fehler
+
+    lokal = adresse.rsplit("@", 1)[0]
+    if len(lokal) > EMAIL_LOKAL_MAX_LAENGE:
+        return fehler
+    if lokal.startswith(".") or lokal.endswith(".") or ".." in lokal:
+        return fehler
 
     return None
 

@@ -131,6 +131,7 @@ CREATE TABLE profil (
     geburtsdatum           DATE            NULL,
     strasse_hausnummer     VARCHAR(255)   NULL,
     telefonnummer          VARCHAR(50)    NULL,
+    email                  VARCHAR(254)   NULL,
     id_haarfarbe           INT(11)        NULL,
     id_haarlaenge          INT(11)        NULL,
     id_augenfarbe          INT(11)        NULL,

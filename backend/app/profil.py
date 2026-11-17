@@ -4,6 +4,7 @@ SPALTEN = {
     "geburtsdatum": "geburtsdatum",
     "strasse_hausnummer": "strasse_hausnummer",
     "telefonnummer": "telefonnummer",
+    "email": "email",
     "haarfarbe": "id_haarfarbe",
     "haarlaenge": "id_haarlaenge",
     "augenfarbe": "id_augenfarbe",
@@ -31,6 +32,8 @@ def profil_werte(antworten: dict) -> dict:
             wert = int(wert)
         elif feld == "geburtsdatum":
             wert = datetime.strptime(wert, "%d.%m.%Y").date()
+        elif feld == "email":
+            wert = wert.strip().lower()
         ergebnis[spalte] = wert
     return ergebnis
 

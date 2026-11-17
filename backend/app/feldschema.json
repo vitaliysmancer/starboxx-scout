@@ -1,6 +1,6 @@
 {
   "_status": "ENTWURF",
-  "_version": "0.8",
+  "_version": "0.10",
   "_quelle": "Tabellen des Praxisbetreuers; Listenwerte als numerische IDs (id_*), nur \"Aussehen, Typ\" als Textschlüssel (id_starboxx_aussehen); Stand 04.11.2026 (mit Antworten des Praxisbetreuers vom 31.10.2026 und 04.11.2026: Anmeldung für andere Personen und Minderjährige, Geburtsdatum, Telefonnummer bei Kindern, Sprache Swahili)",
   "fields": [
     {
@@ -257,7 +257,14 @@
       "label_de": "Telefonnummer",
       "type": "phone",
       "required": true,
-      "note": "Pflichtfeld: mindestens eine Nummer (Mobil oder Telefon), wie im Portal; Vitali 30.10.2026; Format-Prüfung; Praxisbetreuer 04.11.2026: Bei einer Anmeldung für ein Kind entscheiden Eltern bzw. Kind selbst, welche Nummer sie angeben"
+      "note": "Pflichtfeld: mindestens eine Nummer (Mobil oder Telefon), wie im Portal; Vitali 30.10.2026; Format-Prüfung; Praxisbetreuer 04.11.2026: Bei einer Anmeldung für ein Kind entscheiden Eltern bzw. Kind selbst, welche Nummer sie angeben; seit v0.10 Prüfung mit der Bibliothek phonenumbers (Standardregion DE); ob die Nummer der Person gehört, wird nicht geprüft"
+    },
+    {
+      "field_id": "email",
+      "label_de": "E-Mail-Adresse",
+      "type": "email",
+      "required": true,
+      "note": "Pflichtfeld (Praxisbetreuer 17.11.2026); nur Format-Prüfung, keine Bestätigungs-E-Mail; Leerzeichen am Rand werden entfernt, Speicherung in Kleinbuchstaben"
     },
     {
       "field_id": "sprache_1",
@@ -753,5 +760,9 @@
     "anmeldung_fuer: Option andere entfernt, nur noch selbst und kind (Praxisbetreuer 15.11.2026)",
     "zustimmung_eltern_at: ask_if nur noch anmeldung_fuer selbst, bei Person unter 18",
     "anmeldung_regel: Regel für andere entfällt"
+  ],
+  "_aenderungen_v0_10": [
+    "neues Pflichtfeld email nach telefonnummer (Praxisbetreuer 17.11.2026); Kernprofil jetzt 21 Felder",
+    "telefonnummer: Format-Prüfung jetzt mit der Bibliothek phonenumbers (Region DE)"
   ]
 }
