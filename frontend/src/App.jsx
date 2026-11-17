@@ -52,6 +52,9 @@ function App() {
   // aktuelle Frage und ob die KI schon begrüßt hat (ohne erneutes Rendern)
   const feldRef = useRef(null)
   const kiGestartetRef = useRef(false)
+  // aktuelle Sitzung und Warteschlange: die KI-Anfragen laufen nacheinander
+  const sitzungRef = useRef(null)
+  const kiKetteRef = useRef(Promise.resolve())
 
   useEffect(() => {
     async function optionenLaden() {
@@ -71,9 +74,20 @@ function App() {
     }
   }, [frage])
 
-  async function kiFormulieren(sessionToken, feldId, nachricht) {
+  function kiFormulieren(sessionToken, feldId, nachricht) {
+    // Anfragen stehen in einer Reihe, damit sich "Hallo" und "Weiter" nicht überholen
+    kiKetteRef.current = kiKetteRef.current.then(() =>
+      kiAnfrage(sessionToken, feldId, nachricht),
+    )
+  }
+
+  async function kiAnfrage(sessionToken, feldId, nachricht) {
     // Die KI formuliert nur die Frage. Gesendet wird nie eine Antwort der Person,
     // sondern nur "Hallo" bzw. "Weiter". Bei jedem Fehler bleibt der Text aus dem Schema.
+    // War die Person schon weitergegangen, wird die Anfrage gar nicht mehr gesendet.
+    if (feldRef.current !== feldId || sitzungRef.current !== sessionToken) {
+      return
+    }
     const abbruch = new AbortController()
     const timer = setTimeout(() => abbruch.abort(), KI_TIMEOUT_MS)
     try {
@@ -89,7 +103,7 @@ function App() {
       const daten = await antwort.json()
       const text = (daten.antwort || '').trim()
       // nur anzeigen, wenn die Person noch bei derselben Frage ist
-      if (text && feldRef.current === feldId) {
+      if (text && feldRef.current === feldId && sitzungRef.current === sessionToken) {
         setKi({ feldId: feldId, text: text })
       }
     } catch {
@@ -129,6 +143,8 @@ function App() {
       }
       const daten = await antwort.json()
       setToken(daten.session_token)
+      sitzungRef.current = daten.session_token
+      kiKetteRef.current = Promise.resolve()
       setEinwilligung(false)
       setFrage(null)
       setHinweise([])
@@ -223,8 +239,8 @@ function App() {
 
   const istSocialMedia = frage && frage.field_id === 'social_media'
   // Text der KI, solange er zur aktuellen Frage passt, sonst der Text aus dem Schema
-  const frageText =
-    frage && ki && ki.feldId === frage.field_id ? ki.text : frage ? frage.label : ''
+  const kiAktiv = Boolean(frage && ki && ki.feldId === frage.field_id)
+  const frageText = kiAktiv ? ki.text : frage ? frage.label : ''
 
   return (
     <>
@@ -265,6 +281,7 @@ function App() {
           {frage && !frage.fertig && !frage.gesperrt && (
             <>
               <Hinweise hinweise={hinweise} />
+              {kiAktiv && <p className="klein">{frage.label}</p>}
               <h2 className="frage">{frageText}</h2>
 
               {istSocialMedia && (
