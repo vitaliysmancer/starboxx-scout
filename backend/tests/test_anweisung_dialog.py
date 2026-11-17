@@ -48,3 +48,34 @@ def test_ohne_offene_angaben_gibt_es_den_abschied():
     text = dialog_anweisung([])
     assert "Alle Angaben sind vollständig" in text
     assert "Offene Angaben" not in text
+
+
+def test_im_laufenden_gespraech_keine_erneute_begruessung():
+    text = dialog_anweisung([HAARFARBE]).lower()
+    assert "begrüße die person nicht noch einmal" in text
+    assert "„hallo“" in text
+
+
+def test_anfang_verbietet_die_begruessung_nicht():
+    text = dialog_anweisung([HAARFARBE], anfang=True).lower()
+    assert "nicht noch einmal" not in text
+
+
+def test_taetigkeit_bekommt_einen_hinweis_gegen_verwechslung_mit_dem_beruf():
+    taetigkeit = {"field_id": "taetigkeit", "label_de": "Tätigkeit"}
+    text = dialog_anweisung([taetigkeit])
+    assert "„Tätigkeit“" in text
+    assert "nicht ihr aktueller Beruf" in text
+
+
+def test_beruf_wird_als_aktueller_beruf_erklaert():
+    beruf = {"field_id": "beruf", "label_de": "Beruf"}
+    assert "aktuellen Beruf" in dialog_anweisung([beruf])
+
+
+def test_hinweis_und_freiwillig_stehen_zusammen_in_einer_zeile():
+    taetigkeit = {"field_id": "taetigkeit", "label_de": "Tätigkeit"}
+    text = dialog_anweisung([taetigkeit], optional_ids={"taetigkeit"})
+    zeile = next(z for z in text.splitlines() if "„Tätigkeit“" in z)
+    assert "(freiwillig)" in zeile
+    assert "nicht ihr aktueller Beruf" in zeile

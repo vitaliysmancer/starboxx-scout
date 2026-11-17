@@ -11,6 +11,7 @@ DIALOG_BEGRUESSUNG = (
 DIALOG_KOMMENTAR = (
     "Gehe zuerst in ein bis zwei kurzen Sätzen persönlich auf die Nachricht der Person ein und sei wertschätzend. "
     "Du darfst den Vornamen oder den Wohnort erwähnen, wenn die Person ihn genannt hat. "
+    "Das Gespräch läuft bereits: Begrüße die Person nicht noch einmal und beginne nicht mit „Hallo“. "
     "Mache keine Versprechen zu Aufträgen oder Chancen und erfinde keine Fakten."
 )
 
@@ -19,6 +20,15 @@ DIALOG_FRAGEN = (
     "Verbinde zusammenpassende Angaben in einer Frage. Bei zwei Fragen nummeriere sie mit 1. und 2. "
     "Nenne keine Auswahlmöglichkeiten und keine Prozentzahlen, das übernimmt die Software."
 )
+
+# Zusätzliche Erklärung für Angaben, die das Modell sonst falsch versteht
+FRAGE_HINWEISE = {
+    "taetigkeit": (
+        "Gemeint ist, als was die Person bei Starboxx arbeiten möchte, zum Beispiel "
+        "Schauspiel, Model oder Moderation, nicht ihr aktueller Beruf."
+    ),
+    "beruf": "Gemeint ist die Frage nach dem aktuellen Beruf der Person.",
+}
 
 DIALOG_ENDE = "Alle Angaben sind vollständig. Bedanke dich kurz und verabschiede dich freundlich."
 
@@ -54,7 +64,8 @@ def dialog_anweisung(
         for feld in offene:
             label = feld.get("label_de") or feld["field_id"]
             zusatz = " (freiwillig)" if feld["field_id"] in optional_ids else ""
-            zeilen.append(f"- „{label}“{zusatz}")
+            hinweis = FRAGE_HINWEISE.get(feld["field_id"])
+            zeilen.append(f"- „{label}“{zusatz}" + (f" – {hinweis}" if hinweis else ""))
         teile.append(DIALOG_FRAGEN)
         teile.append("Offene Angaben (in dieser Reihenfolge):\n" + "\n".join(zeilen))
     else:
