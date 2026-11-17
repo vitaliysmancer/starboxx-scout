@@ -97,3 +97,9 @@ def test_kommentar_ist_konkret_und_ohne_technik():
     text = dialog_anweisung([HAARFARBE]).lower()
     assert "wiederhole nicht in jeder antwort" in text
     assert "erwähne keine datenbank" in text
+
+
+def test_ueberspringen_wird_als_uebersprungene_angabe_behandelt():
+    text = dialog_anweisung([HAARFARBE]).lower()
+    assert "„überspringen“" in text
+    assert "erfinde kein lob" in text

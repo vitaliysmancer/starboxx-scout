@@ -293,6 +293,26 @@ def optionen_lesen(name: str):
     return {"optionen": ohne_platzhalter(optionen_formatieren(optionen_laden(tabelle, spalte)))}
 
 
+def bezeichnungen_laden(felder: list[dict]) -> dict:
+    """Namen der Listenwerte aus der Datenbank (zum Beispiel Sprachen) für die Sedcard."""
+    pro_quelle = {}
+    ergebnis = {}
+    for feld in felder:
+        name = feld.get("options_source")
+        if not name or feld.get("options"):
+            continue  # Werte mit Namen im Schema brauchen keine Abfrage
+        if name not in pro_quelle:
+            quelle = optionen_quelle(name)
+            if quelle is None:
+                pro_quelle[name] = None
+            else:
+                liste = ohne_platzhalter(optionen_formatieren(optionen_laden(*quelle)))
+                pro_quelle[name] = {str(o["id"]): o["label"] for o in liste}
+        if pro_quelle[name] is not None:
+            ergebnis[feld["field_id"]] = pro_quelle[name]
+    return ergebnis
+
+
 def chat_speicherer(token: str, sitzung: dict):
     # Verbindung zwischen Gesprächsschritt und der bestehenden Speicherlogik
     def speichern(field_id: str, wert: Any) -> dict:
@@ -336,15 +356,17 @@ def nachricht_annehmen(token: str, eingabe: NachrichtEingabe):
 
     # Der Code liest, prüft und speichert die Angaben und bestimmt die nächsten Fragen;
     # die KI liest nur Text und formuliert Kommentar und Fragen.
+    felder = dialog_fields(load_schema())
     try:
         ergebnis = schritt_ausfuehren(
             eingabe.inhalt,
-            dialog_fields(load_schema()),
+            felder,
             antworten,
             uebersprungen,
             heute,
             llm,
             chat_speicherer(token, sitzung),
+            bezeichnungen=bezeichnungen_laden(felder),
             anfang=eingabe.modus == "anfang",
             lesen=eingabe.modus == "text",
         )
@@ -372,7 +394,8 @@ def status_lesen(token: str):
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
     uebersprungen = uebersprungen_laden(token) or []
     heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
-    status = status_bauen(dialog_fields(load_schema()), antworten, uebersprungen, heute)
+    felder = dialog_fields(load_schema())
+    status = status_bauen(felder, antworten, uebersprungen, heute, bezeichnungen_laden(felder))
     return chat_antwort(status)
 
 

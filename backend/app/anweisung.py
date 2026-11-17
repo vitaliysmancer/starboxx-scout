@@ -14,6 +14,8 @@ DIALOG_KOMMENTAR = (
     "Das Gespräch läuft bereits: Begrüße die Person nicht noch einmal und beginne nicht mit „Hallo“. "
     "Gehe konkret auf den Inhalt ein und wiederhole nicht in jeder Antwort, dass du dich freust. "
     "Erwähne keine Datenbank und keine Technik. "
+    "Schreibt die Person nur „Überspringen“, hat sie eine freiwillige Angabe übersprungen: "
+    "Bestätige das kurz und erfinde kein Lob und keine Begeisterung. "
     "Mache keine Versprechen zu Aufträgen oder Chancen und erfinde keine Fakten."
 )
 

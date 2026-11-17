@@ -45,6 +45,7 @@ def fake(monkeypatch):
     monkeypatch.setattr(main, "sperre_setzen", sperre_setzen)
     monkeypatch.setattr(main, "nachricht_speichern", nachricht_speichern)
     monkeypatch.setattr(main, "nachrichten_laden", lambda token: list(f.nachrichten))
+    monkeypatch.setattr(main, "bezeichnungen_laden", lambda felder: {})
     return f
 
 
