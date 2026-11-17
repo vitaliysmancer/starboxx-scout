@@ -51,13 +51,14 @@ def schritt_ausfuehren(
     Beim Anfang und bei einer Auswahl per Schaltfläche (lesen=False) wird nichts gelesen.
     """
     antworten = dict(antworten)
+    fuer_kind = antworten.get("anmeldung_fuer") == "kind"
     erkannt = {}
     abgelehnt = {}
 
     if lesen and not anfang:
         lesbar = extrahierbare_felder(felder, antworten)
         frage = next_field(felder, antworten_ergaenzen(antworten, heute), uebersprungen)
-        anweisung = extraktion_anweisung(lesbar, frage, heute)
+        anweisung = extraktion_anweisung(lesbar, frage, heute, fuer_kind)
         rohtext = llm.antwort_erzeugen([{"role": "user", "content": nachricht}], anweisung, als_json=True)
         try:
             kandidaten = extraktion_parsen(rohtext)
@@ -89,7 +90,7 @@ def schritt_ausfuehren(
         f"{felder_nach_id[fid].get('label_de', fid)}: {fehler}" for fid, fehler in abgelehnt.items()
     ]
     optional_ids = {f["field_id"] for f in offene if darf_uebersprungen(f, status["antworten"])}
-    anweisung = dialog_anweisung(offene, erkannt_zeilen, abgelehnt_zeilen, anfang, optional_ids)
+    anweisung = dialog_anweisung(offene, erkannt_zeilen, abgelehnt_zeilen, anfang, optional_ids, fuer_kind)
     text = llm.antwort_erzeugen([{"role": "user", "content": nachricht}], anweisung)
 
     return {"antwort": text, "erkannt": erkannt, "abgelehnt": abgelehnt, **status}

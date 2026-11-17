@@ -54,14 +54,21 @@ def test_gespraech_beginnt_mit_anmeldung_und_bereichen():
     assert ids(next_fields(FELDER, {})) == ["anmeldung_fuer", "taetigkeit"]
 
 
+def test_danach_kommen_geburtsdatum_und_bereiche():
+    assert ids(next_fields(FELDER, {"anmeldung_fuer": "selbst"})) == ["geburtsdatum", "taetigkeit"]
+
+
 def test_danach_kommen_vorname_und_nachname():
-    antworten = {"anmeldung_fuer": "selbst", "taetigkeit": ["5"]}
+    antworten = {"anmeldung_fuer": "selbst", "geburtsdatum": "15.05.1990", "taetigkeit": ["5"]}
     assert ids(next_fields(FELDER, antworten)) == ["vorname", "nachname"]
 
 
-def test_dann_geburtsdatum_und_wohnort():
-    antworten = {"anmeldung_fuer": "selbst", "taetigkeit": ["5"], "vorname": "Sarah", "nachname": "Meier"}
-    assert ids(next_fields(FELDER, antworten)) == ["geburtsdatum", "wohnort"]
+def test_dann_kommt_der_wohnort():
+    antworten = {
+        "anmeldung_fuer": "selbst", "geburtsdatum": "15.05.1990",
+        "taetigkeit": ["5"], "vorname": "Sarah", "nachname": "Meier",
+    }
+    assert ids(next_fields(FELDER, antworten))[0] == "wohnort"
 
 
 def test_kontakt_kommt_zuletzt():

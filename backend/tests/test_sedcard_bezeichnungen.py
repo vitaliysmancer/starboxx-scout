@@ -10,20 +10,14 @@ SPRACHEN = [("5", "Englisch"), ("7", "Französisch")]
 
 @pytest.fixture
 def liste(monkeypatch):
-    """Ersetzt die Datenbankabfrage der Listen; merkt sich, welche Tabellen gelesen wurden."""
+    """Ersetzt nur die Datenbankabfrage; die Zuordnung der Listennamen ist die echte."""
     geladen = []
-
-    def quelle(name):
-        return (f"tab_{name}", "spalte") if name == "id_sprache" else None
 
     def laden(tabelle, spalte):
         geladen.append(tabelle)
         return SPRACHEN
 
-    monkeypatch.setattr(main, "optionen_quelle", quelle)
     monkeypatch.setattr(main, "optionen_laden", laden)
-    monkeypatch.setattr(main, "optionen_formatieren", lambda zeilen: [{"id": z[0], "label": z[1]} for z in zeilen])
-    monkeypatch.setattr(main, "ohne_platzhalter", lambda eintraege: eintraege)
     return geladen
 
 
@@ -38,7 +32,7 @@ def test_listen_werte_bekommen_namen_und_jede_tabelle_wird_nur_einmal_gelesen(li
         "sprache_1": {"5": "Englisch", "7": "Französisch"},
         "sprache_2": {"5": "Englisch", "7": "Französisch"},
     }
-    assert liste == ["tab_id_sprache"]
+    assert liste == ["id_sprache"]
 
 
 def test_felder_mit_namen_im_schema_brauchen_keine_abfrage(liste):

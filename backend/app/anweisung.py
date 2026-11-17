@@ -35,6 +35,12 @@ FRAGE_HINWEISE = {
     "beruf": "Gemeint ist die Frage nach dem aktuellen Beruf der Person.",
 }
 
+DIALOG_KIND = (
+    "Die Anmeldung gilt dem Kind der Person, die schreibt. Frage nach dem Kind "
+    "(zum Beispiel „der Vorname deines Kindes“), nicht nach der schreibenden Person selbst. "
+    "Nur Telefonnummer, E-Mail-Adresse und Anschrift sind die Kontaktdaten der Eltern."
+)
+
 DIALOG_ENDE = "Alle Angaben sind vollständig. Bedanke dich kurz und verabschiede dich freundlich."
 
 
@@ -44,9 +50,12 @@ def dialog_anweisung(
     abgelehnt: list[str] = (),
     anfang: bool = False,
     optional_ids=frozenset(),
+    fuer_kind: bool = False,
 ) -> str:
     """Anweisung für die Antwort im Aufnahmegespräch: Kommentar plus offene Fragen."""
     teile = [DIALOG_ROLLE]
+    if fuer_kind:
+        teile.append(DIALOG_KIND)
     if anfang:
         teile.append(DIALOG_BEGRUESSUNG)
     else:

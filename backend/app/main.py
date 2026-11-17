@@ -29,7 +29,7 @@ from app.mehrfach import (
     taetigkeit_ids,
 )
 from app.nachrichten import nachricht_fehler
-from app.optionen import ohne_platzhalter, optionen_formatieren, optionen_quelle
+from app.optionen import liste_fuer_quelle, ohne_platzhalter, optionen_formatieren, optionen_quelle
 from app.profil import antworten_aus_profil, profil_werte
 from app.regeln import bmi_warnung, ist_gueltige_anmeldung
 from app.schema import load_schema
@@ -302,7 +302,8 @@ def bezeichnungen_laden(felder: list[dict]) -> dict:
         if not name or feld.get("options"):
             continue  # Werte mit Namen im Schema brauchen keine Abfrage
         if name not in pro_quelle:
-            quelle = optionen_quelle(name)
+            liste_name = liste_fuer_quelle(name)
+            quelle = optionen_quelle(liste_name) if liste_name else None
             if quelle is None:
                 pro_quelle[name] = None
             else:

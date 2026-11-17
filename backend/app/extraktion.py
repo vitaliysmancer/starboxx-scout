@@ -81,10 +81,22 @@ def _feldbeschreibung(feld: dict) -> str:
     return f"- {feld['field_id']}: {feld.get('label_de', feld['field_id'])}; {regel}"
 
 
+KIND_REGEL = (
+    "Die Anmeldung gilt dem Kind der schreibenden Person. Alle Angaben betreffen das Kind. "
+    "Übernimm keine Angaben über die schreibende Person selbst, außer Telefonnummer, "
+    "E-Mail-Adresse und Anschrift der Eltern."
+)
+
+
 def extraktion_anweisung(
-    felder: list[dict], aktuelle_frage: dict | None = None, heute: date | None = None
+    felder: list[dict],
+    aktuelle_frage: dict | None = None,
+    heute: date | None = None,
+    fuer_kind: bool = False,
 ) -> str:
     teile = [ROLLE, REGELN]
+    if fuer_kind:
+        teile.append(KIND_REGEL)
     if heute is not None:
         teile.append(f"Heutiges Datum: {heute.strftime('%d.%m.%Y')}")
     if aktuelle_frage is not None:
