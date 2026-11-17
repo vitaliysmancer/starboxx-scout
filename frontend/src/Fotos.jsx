@@ -111,7 +111,7 @@ function Fotos({ api, token }) {
         className="verborgen"
         type="file"
         accept="image/*"
-        capture="environment"
+        capture="user"
         onChange={dateienGewaehlt}
       />
       <input
