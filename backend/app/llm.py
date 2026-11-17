@@ -4,6 +4,10 @@ Verlauf = list[dict[str, str]]
 
 STANDARD_ANTWORTEN = ["Hallo! Wie kann ich dir helfen?"]
 
+# Die KI formuliert nur die nächste Frage und bekommt deshalb nur die letzte
+# Nachricht: ältere Fragen im Verlauf lenken sie sonst vom aktuellen Feld ab.
+KI_VERLAUF_MAX = 1
+
 
 class LLMFehler(Exception):
     """Die KI ist nicht erreichbar oder hat einen Fehler gemeldet."""
@@ -49,5 +53,11 @@ def get_llm(anbieter: str, api_key: str = "", modell: str = "") -> LLM:
         from app.gemini import GeminiLLM
         from app.session_db import kosten_summe, nutzung_speichern
 
-        return GeminiLLM(api_key, modell, kosten_summe, nutzung_speichern)
+        return GeminiLLM(
+            api_key,
+            modell,
+            kosten_summe,
+            nutzung_speichern,
+            max_nachrichten=KI_VERLAUF_MAX,
+        )
     raise ValueError(f"Unbekannter Anbieter: {anbieter}")

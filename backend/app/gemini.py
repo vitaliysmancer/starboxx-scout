@@ -65,6 +65,7 @@ class GeminiLLM:
         nutzung_speichern,
         sende=http_senden,
         budget_limit=BUDGET_LIMIT,
+        max_nachrichten=None,
     ):
         self.api_key = api_key
         self.modell = modell
@@ -72,8 +73,12 @@ class GeminiLLM:
         self.nutzung_speichern = nutzung_speichern
         self.sende = sende
         self.budget_limit = budget_limit
+        # None: ganzer Verlauf; sonst nur die letzten n Nachrichten
+        self.max_nachrichten = max_nachrichten
 
     def antwort_erzeugen(self, verlauf: Verlauf, systemanweisung: str | None = None) -> str:
+        if self.max_nachrichten:
+            verlauf = verlauf[-self.max_nachrichten :]
         contents = verlauf_zu_contents(verlauf)
         if budget_aufgebraucht(self.summe_laden(), self.budget_limit):
             raise BudgetFehler("Kostenlimit erreicht")
