@@ -1,43 +1,62 @@
-from app.dialog import antworten_ergaenzen, darf_uebersprungen, next_field
-
-ROLLE = (
-    "Du bist der freundliche Anmelde-Assistent der Castingagentur Starboxx. "
-    "Du hilfst Menschen, sich für die Kartei anzumelden. "
-    "Antworte immer auf Deutsch, in höchstens zwei kurzen Sätzen."
+DIALOG_ROLLE = (
+    "Du bist ein erfahrener, herzlicher und motivierender Casting Director der Castingagentur "
+    "Starboxx und führst ein freundliches Aufnahmegespräch. Antworte immer auf Deutsch."
 )
 
-REGELN = (
-    "Regeln: Stelle immer nur eine Frage auf einmal. "
-    "Gib keine Ratschläge und keine allgemeinen Erklärungen zum Casting. "
-    "Frage nur nach der unten genannten Angabe und nach nichts anderem."
+DIALOG_BEGRUESSUNG = (
+    "Die Person beginnt gerade das Gespräch. Begrüße sie herzlich und erkläre in einem Satz, "
+    "dass sie frei schreiben oder diktieren oder die Auswahlfelder antippen kann."
 )
 
-SIGNALE = (
-    "Die Nutzernachrichten „Hallo“ und „Weiter“ sind nur Signale: "
-    "„Hallo“ bedeutet Gesprächsbeginn, „Weiter“ bedeutet, dass die nächste Frage "
-    "gestellt werden soll. Es sind keine Antworten."
+DIALOG_KOMMENTAR = (
+    "Gehe zuerst in ein bis zwei kurzen Sätzen persönlich auf die Nachricht der Person ein und sei wertschätzend. "
+    "Du darfst den Vornamen oder den Wohnort erwähnen, wenn die Person ihn genannt hat. "
+    "Mache keine Versprechen zu Aufträgen oder Chancen und erfinde keine Fakten."
 )
 
+DIALOG_FRAGEN = (
+    "Stelle danach höchstens zwei Fragen, und zwar nur zu den unten genannten offenen Angaben. "
+    "Verbinde zusammenpassende Angaben in einer Frage. Bei zwei Fragen nummeriere sie mit 1. und 2. "
+    "Nenne keine Auswahlmöglichkeiten und keine Prozentzahlen, das übernimmt die Software."
+)
 
-def systemanweisung_bauen(feld: dict | None, optional: bool = False) -> str:
-    if feld is None:
-        ende = "Alle Fragen sind beantwortet. Bedanke dich kurz und verabschiede dich freundlich."
-        return f"{ROLLE}\n{REGELN}\n{SIGNALE}\n{ende}"
-    frage = feld.get("label_de") or feld["field_id"]
-    aufgabe = (
-        f"Aktuelle Angabe, nach der du fragst: „{frage}“. "
-        "Frage ausschließlich danach und erwähne keine andere Angabe, "
-        "auch nicht, wenn die vorherige Frage ein anderes Thema hatte."
-    )
-    if optional:
-        aufgabe += " Diese Angabe ist freiwillig; die Person darf sie überspringen."
+DIALOG_ENDE = "Alle Angaben sind vollständig. Bedanke dich kurz und verabschiede dich freundlich."
+
+
+def dialog_anweisung(
+    offene: list[dict],
+    erkannt: list[str] = (),
+    abgelehnt: list[str] = (),
+    anfang: bool = False,
+    optional_ids=frozenset(),
+) -> str:
+    """Anweisung für die Antwort im Aufnahmegespräch: Kommentar plus offene Fragen."""
+    teile = [DIALOG_ROLLE]
+    if anfang:
+        teile.append(DIALOG_BEGRUESSUNG)
     else:
-        aufgabe += " Diese Angabe ist ein Pflichtfeld."
-    return f"{ROLLE}\n{REGELN}\n{SIGNALE}\n{aufgabe}"
-
-
-def anweisung_fuer_antworten(felder: list[dict], antworten: dict, heute, uebersprungen=()) -> str:
-    antworten = antworten_ergaenzen(antworten, heute)
-    feld = next_field(felder, antworten, uebersprungen)
-    optional = darf_uebersprungen(feld, antworten) if feld is not None else False
-    return systemanweisung_bauen(feld, optional)
+        teile.append(DIALOG_KOMMENTAR)
+        if erkannt:
+            zeilen = "\n".join(f"- {zeile}" for zeile in erkannt)
+            teile.append(
+                "Das wurde aus der Nachricht erkannt (bestätige es nur kurz, zähle es nicht auf):\n"
+                + zeilen
+            )
+        if abgelehnt:
+            zeilen = "\n".join(f"- {zeile}" for zeile in abgelehnt)
+            teile.append(
+                "Diese Angaben konnten nicht übernommen werden:\n"
+                + zeilen
+                + "\nBitte die Person freundlich, diese Angabe noch einmal zu nennen."
+            )
+    if offene:
+        zeilen = []
+        for feld in offene:
+            label = feld.get("label_de") or feld["field_id"]
+            zusatz = " (freiwillig)" if feld["field_id"] in optional_ids else ""
+            zeilen.append(f"- „{label}“{zusatz}")
+        teile.append(DIALOG_FRAGEN)
+        teile.append("Offene Angaben (in dieser Reihenfolge):\n" + "\n".join(zeilen))
+    else:
+        teile.append(DIALOG_ENDE)
+    return "\n".join(teile)

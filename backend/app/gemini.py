@@ -76,7 +76,9 @@ class GeminiLLM:
         # None: ganzer Verlauf; sonst nur die letzten n Nachrichten
         self.max_nachrichten = max_nachrichten
 
-    def antwort_erzeugen(self, verlauf: Verlauf, systemanweisung: str | None = None) -> str:
+    def antwort_erzeugen(
+        self, verlauf: Verlauf, systemanweisung: str | None = None, als_json: bool = False
+    ) -> str:
         if self.max_nachrichten:
             verlauf = verlauf[-self.max_nachrichten :]
         contents = verlauf_zu_contents(verlauf)
@@ -84,10 +86,10 @@ class GeminiLLM:
             raise BudgetFehler("Kostenlimit erreicht")
         url = f"{API_BASIS}/{self.modell}:generateContent"
         header = {"x-goog-api-key": self.api_key, "Content-Type": "application/json"}
-        body = {
-            "contents": contents,
-            "generationConfig": {"maxOutputTokens": MAX_AUSGABE_TOKENS},
-        }
+        konfiguration = {"maxOutputTokens": MAX_AUSGABE_TOKENS}
+        if als_json:
+            konfiguration["responseMimeType"] = "application/json"
+        body = {"contents": contents, "generationConfig": konfiguration}
         if systemanweisung:
             body["system_instruction"] = {"parts": [{"text": systemanweisung}]}
         antwort = self.sende(url, header, body)

@@ -72,6 +72,19 @@ def next_field(felder: list, antworten: dict, uebersprungen=()):
     return None
 
 
+def next_fields(felder: list, antworten: dict, uebersprungen=(), anzahl: int = 2) -> list:
+    """Die nächsten offenen Felder in Schema-Reihenfolge (höchstens `anzahl`)."""
+    ergebnis = []
+    for feld in felder:
+        if len(ergebnis) >= anzahl:
+            break
+        if feld["field_id"] in antworten or feld["field_id"] in uebersprungen:
+            continue
+        if is_applicable(feld, antworten):
+            ergebnis.append(feld)
+    return ergebnis
+
+
 def antworten_ergaenzen(antworten: dict, heute: date) -> dict:
     ergebnis = dict(antworten)
     text = antworten.get("geburtsdatum")

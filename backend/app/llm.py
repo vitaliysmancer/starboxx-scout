@@ -4,8 +4,8 @@ Verlauf = list[dict[str, str]]
 
 STANDARD_ANTWORTEN = ["Hallo! Wie kann ich dir helfen?"]
 
-# Die KI formuliert nur die nächste Frage und bekommt deshalb nur die letzte
-# Nachricht: ältere Fragen im Verlauf lenken sie sonst vom aktuellen Feld ab.
+# Die KI sieht pro Anfrage nur die letzte Nachricht: Aufgabe und Daten stehen
+# vollständig in der Systemanweisung, ältere Nachrichten lenken sie nur ab.
 KI_VERLAUF_MAX = 1
 
 
@@ -19,7 +19,7 @@ class BudgetFehler(LLMFehler):
 
 class LLM(Protocol):
     def antwort_erzeugen(
-        self, verlauf: Verlauf, systemanweisung: str | None = None
+        self, verlauf: Verlauf, systemanweisung: str | None = None, als_json: bool = False
     ) -> str: ...
 
 
@@ -29,15 +29,17 @@ class MockLLM:
         self.ausfall = ausfall
         self.aufrufe = []
         self.anweisungen = []
+        self.json_modi = []
         self._stelle = 0
 
-    def antwort_erzeugen(self, verlauf, systemanweisung=None):
+    def antwort_erzeugen(self, verlauf, systemanweisung=None, als_json=False):
         if not verlauf:
             raise ValueError("Verlauf ist leer")
         if self.ausfall:
             raise LLMFehler("Mock-Ausfall")
         self.aufrufe.append(verlauf)
         self.anweisungen.append(systemanweisung)
+        self.json_modi.append(als_json)
         index = min(self._stelle, len(self.antworten) - 1)
         self._stelle += 1
         return self.antworten[index]

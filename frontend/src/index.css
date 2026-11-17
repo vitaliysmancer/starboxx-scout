@@ -138,10 +138,6 @@ p {
   margin: 0 0 1em;
 }
 
-.frage {
-  margin-top: 0.4em;
-}
-
 /* ---------- Formularelemente ---------- */
 
 .zeile {
@@ -233,7 +229,7 @@ p {
 }
 
 .aktionen {
-  margin-top: 1rem;
+  margin-top: 0.4rem;
 }
 
 /* ---------- Quick-Touch-Chips ---------- */
@@ -265,11 +261,125 @@ p {
   outline-offset: 2px;
 }
 
+.chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .chip.aktiv {
   background: var(--color-brand-red);
   border-color: var(--color-brand-red);
   color: var(--color-white);
   font-weight: 700;
+}
+
+/* ---------- Gespräch ---------- */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+
+.blase {
+  max-width: 88%;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-card);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.blase-ki {
+  align-self: flex-start;
+  background: var(--color-bg-subtle);
+  border-bottom-left-radius: 2px;
+}
+
+.blase-user {
+  align-self: flex-end;
+  background: var(--color-brand-navy);
+  color: var(--color-white);
+  border-bottom-right-radius: 2px;
+}
+
+.blase-tippt {
+  color: var(--color-text-muted);
+}
+
+.fragen {
+  margin: 0.4rem 0 1rem;
+}
+
+.frage-block {
+  margin-bottom: 1rem;
+}
+
+.frage-label {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-brand-navy);
+}
+
+.eingabeleiste {
+  position: sticky;
+  bottom: 0;
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  background: var(--color-white);
+  border-top: 1px solid var(--color-border-light);
+}
+
+/* ---------- Sedcard und Fortschritt ---------- */
+
+.sedcard {
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius);
+  background: var(--color-bg-light);
+}
+
+.sedcard summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-brand-navy);
+}
+
+.fortschritt {
+  height: 8px;
+  margin: 0.6rem 0;
+  border-radius: 999px;
+  background: var(--color-border-light);
+  overflow: hidden;
+}
+
+.fortschritt-balken {
+  height: 100%;
+  background: var(--color-brand-red);
+  transition: width 0.3s ease;
+}
+
+.sed-liste {
+  margin: 0;
+}
+
+.sed-zeile {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.2rem 0;
+  font-size: 0.9rem;
+}
+
+.sed-zeile dt {
+  flex: 0 0 8rem;
+  color: var(--color-text-muted);
+}
+
+.sed-zeile dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Social-Media-Liste ---------- */

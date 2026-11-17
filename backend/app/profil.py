@@ -15,7 +15,17 @@ SPALTEN = {
     "konfektionsgroesse": "id_konfektionsgroesse",
     "schuhgroesse": "schuhgroesse",
     "brustumfang": "brustumfang",
+    "vorname": "vorname",
+    "nachname": "nachname",
+    "wohnort": "wohnort",
+    "faehigkeiten": "faehigkeiten",
+    "dialekte": "dialekte",
+    "projekt_rubriken": "projekt_rubriken",
 }
+
+# Listen stehen mit Komma getrennt in einer Spalte
+LISTEN_FELDER = ("dialekte", "projekt_rubriken")
+TEXT_FELDER = ("vorname", "nachname", "wohnort", "faehigkeiten")
 
 ID_FELDER = ("haarfarbe", "haarlaenge", "augenfarbe", "konfektion", "konfektionsgroesse")
 
@@ -34,6 +44,10 @@ def profil_werte(antworten: dict) -> dict:
             wert = datetime.strptime(wert, "%d.%m.%Y").date()
         elif feld == "email":
             wert = wert.strip().lower()
+        elif feld in TEXT_FELDER:
+            wert = wert.strip()
+        elif feld in LISTEN_FELDER:
+            wert = ",".join(dict.fromkeys(wert))
         ergebnis[spalte] = wert
     return ergebnis
 
@@ -52,5 +66,11 @@ def antworten_aus_profil(zeile: dict) -> dict:
             wert = wert.strftime("%d.%m.%Y")
         elif feld == "schuhgroesse":
             wert = float(wert)
+        elif feld in LISTEN_FELDER:
+            wert = [teil for teil in wert.split(",") if teil]
+            if not wert:
+                continue
+        elif feld in TEXT_FELDER and not wert:
+            continue
         ergebnis[feld] = wert
     return ergebnis

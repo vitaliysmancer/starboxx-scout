@@ -8,8 +8,8 @@ import { fehlerText, serverFehler } from './fehler.js'
 // lokal bleibt es bei der Entwicklungsadresse
 const API = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000'
 const PLATTFORMEN = ['Instagram', 'TikTok', 'YouTube', 'LinkedIn', 'Facebook']
-// so lange wartet die Oberfläche auf die KI, danach bleibt der Text aus dem Schema
-const KI_TIMEOUT_MS = 15000
+// pro Nachricht gehen zwei KI-Anfragen raus (lesen, antworten): etwas mehr Zeit
+const KI_TIMEOUT_MS = 40000
 const HINWEIS_TEXTE = {
   bmi_pruefen:
     'Deine Angaben zu Größe und Gewicht wirken ungewöhnlich. Bitte prüfe sie noch einmal.',
@@ -31,201 +31,86 @@ function Hinweise({ hinweise }) {
   )
 }
 
-function App() {
-  const [token, setToken] = useState(null)
-  const [einwilligung, setEinwilligung] = useState(false)
-  const [frage, setFrage] = useState(null)
-  const [hinweise, setHinweise] = useState([])
-  const [eingabe, setEingabe] = useState('')
-  const [meldung, setMeldung] = useState(null)
+function Sedcard({ eintraege, fortschritt }) {
+  return (
+    <details className="sedcard" open>
+      <summary>
+        Deine Sedcard <span className="klein">{fortschritt} %</span>
+      </summary>
+      <div
+        className="fortschritt"
+        role="progressbar"
+        aria-valuenow={fortschritt}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <div className="fortschritt-balken" style={{ width: fortschritt + '%' }} />
+      </div>
+      {eintraege.length === 0 ? (
+        <p className="klein">Noch keine Angaben.</p>
+      ) : (
+        <dl className="sed-liste">
+          {eintraege.map((e) => (
+            <div key={e.field_id} className="sed-zeile">
+              <dt>{e.label}</dt>
+              <dd>{e.werte.join(', ')}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </details>
+  )
+}
+
+function FrageEingabe({ frage, api, beschaeftigt, onAntwort, onFehler }) {
   const [auswahl, setAuswahl] = useState([])
-  const [optionenListe, setOptionenListe] = useState([])
   const [gewaehlt, setGewaehlt] = useState('')
+  const [optionenListe, setOptionenListe] = useState([])
   const [plattform, setPlattform] = useState(PLATTFORMEN[0])
   const [profilname, setProfilname] = useState('')
   const [konten, setKonten] = useState([])
-  const [fehler, setFehler] = useState(null)
-  // von der KI formulierte Frage: { feldId, text }
-  const [ki, setKi] = useState(null)
-  // Hinweise, die schon einmal angezeigt wurden (kein erneutes Rendern nötig)
-  const gesehenRef = useRef([])
-  // aktuelle Frage und ob die KI schon begrüßt hat (ohne erneutes Rendern)
-  const feldRef = useRef(null)
-  const kiGestartetRef = useRef(false)
-  // aktuelle Sitzung und Warteschlange: die KI-Anfragen laufen nacheinander
-  const sitzungRef = useRef(null)
-  const kiKetteRef = useRef(Promise.resolve())
 
   useEffect(() => {
-    async function optionenLaden() {
+    if (!frage.optionen_quelle) {
+      return undefined
+    }
+    let aktuell = true
+    async function laden() {
       try {
-        const antwort = await fetch(`${API}/optionen/${frage.optionen_quelle}`)
+        const antwort = await fetch(`${api}/optionen/${frage.optionen_quelle}`)
         if (!antwort.ok) {
           throw new Error('Status ' + antwort.status)
         }
         const daten = await antwort.json()
-        setOptionenListe(daten.optionen)
+        if (aktuell) {
+          setOptionenListe(daten.optionen)
+        }
       } catch (e) {
-        setFehler(fehlerText(e))
+        if (aktuell) {
+          onFehler(fehlerText(e))
+        }
       }
     }
-    if (frage && frage.optionen_quelle) {
-      optionenLaden()
+    laden()
+    return () => {
+      aktuell = false
     }
-  }, [frage])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [frage.optionen_quelle, api])
 
-  function kiFormulieren(sessionToken, feldId, nachricht) {
-    // Anfragen stehen in einer Reihe, damit sich "Hallo" und "Weiter" nicht überholen
-    kiKetteRef.current = kiKetteRef.current.then(() =>
-      kiAnfrage(sessionToken, feldId, nachricht),
-    )
-  }
+  const istSocialMedia = frage.field_id === 'social_media'
+  const mehrfach = !istSocialMedia && frage.typ === 'multi_choice' && Boolean(frage.optionen)
+  const einzeln = !istSocialMedia && !mehrfach && Boolean(frage.optionen)
+  const liste = !istSocialMedia && Boolean(frage.optionen_quelle)
+  const zustimmung = !istSocialMedia && frage.typ === 'timestamp'
+  const hatSteuerung = istSocialMedia || mehrfach || einzeln || liste || zustimmung
 
-  async function kiAnfrage(sessionToken, feldId, nachricht) {
-    // Die KI formuliert nur die Frage. Gesendet wird nie eine Antwort der Person,
-    // sondern nur "Hallo" bzw. "Weiter". Bei jedem Fehler bleibt der Text aus dem Schema.
-    // War die Person schon weitergegangen, wird die Anfrage gar nicht mehr gesendet.
-    if (feldRef.current !== feldId || sitzungRef.current !== sessionToken) {
-      return
-    }
-    const abbruch = new AbortController()
-    const timer = setTimeout(() => abbruch.abort(), KI_TIMEOUT_MS)
-    try {
-      const antwort = await fetch(`${API}/sessions/${sessionToken}/messages`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ inhalt: nachricht }),
-        signal: abbruch.signal,
-      })
-      if (!antwort.ok) {
-        return
-      }
-      const daten = await antwort.json()
-      const text = (daten.antwort || '').trim()
-      // nur anzeigen, wenn die Person noch bei derselben Frage ist
-      if (text && feldRef.current === feldId && sitzungRef.current === sessionToken) {
-        setKi({ feldId: feldId, text: text })
-      }
-    } catch {
-      // KI nicht erreichbar oder zu langsam: der Schema-Text bleibt stehen
-    } finally {
-      clearTimeout(timer)
-    }
-  }
-
-  async function frageLaden(sessionToken) {
-    const antwort = await fetch(`${API}/sessions/${sessionToken}/fortsetzen`)
-    if (!antwort.ok) {
-      throw new Error('Status ' + antwort.status)
-    }
-    const daten = await antwort.json()
-    // jeder Hinweis wird nur einmal angezeigt: bei der ersten Frage, die ihn mitbringt
-    const neu = (daten.hinweise || []).filter((h) => !gesehenRef.current.includes(h))
-    gesehenRef.current = [...gesehenRef.current, ...neu]
-    setHinweise(neu)
-    setFrage(daten)
-
-    // bei einer neuen Frage die KI um eine freundliche Formulierung bitten (ohne zu warten)
-    const neueFrage = daten.field_id && daten.field_id !== feldRef.current
-    feldRef.current = daten.field_id ?? null
-    if (neueFrage && !daten.fertig && !daten.gesperrt) {
-      const nachricht = kiGestartetRef.current ? 'Weiter' : 'Hallo'
-      kiGestartetRef.current = true
-      kiFormulieren(sessionToken, daten.field_id, nachricht)
-    }
-  }
-
-  async function sessionStarten() {
-    try {
-      const antwort = await fetch(`${API}/sessions`, { method: 'POST' })
-      if (!antwort.ok) {
-        throw new Error('Status ' + antwort.status)
-      }
-      const daten = await antwort.json()
-      setToken(daten.session_token)
-      sitzungRef.current = daten.session_token
-      kiKetteRef.current = Promise.resolve()
-      setEinwilligung(false)
-      setFrage(null)
-      setHinweise([])
-      setMeldung(null)
-      setKi(null)
-      gesehenRef.current = []
-      feldRef.current = null
-      kiGestartetRef.current = false
-      setFehler(null)
-    } catch (e) {
-      setFehler(fehlerText(e))
-    }
-  }
-
-  async function einwilligungSenden() {
-    try {
-      const antwort = await fetch(`${API}/sessions/${token}/einwilligung`, {
-        method: 'POST',
-      })
-      if (!antwort.ok) {
-        throw new Error('Status ' + antwort.status)
-      }
-      setEinwilligung(true)
-      await frageLaden(token)
-      setFehler(null)
-    } catch (e) {
-      setFehler(fehlerText(e))
-    }
-  }
-
-  async function antwortSenden(wert) {
-    try {
-      const antwort = await fetch(`${API}/sessions/${token}/antworten`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ field_id: frage.field_id, wert: wert }),
-      })
-      if (!antwort.ok) {
-        throw await serverFehler(antwort, 'Ungültige Eingabe')
-      }
-      setEingabe('')
-      setMeldung(null)
-      setAuswahl([])
-      setGewaehlt('')
-      setPlattform(PLATTFORMEN[0])
-      setProfilname('')
-      setKonten([])
-      await frageLaden(token)
-      setFehler(null)
-    } catch (e) {
-      setFehler(fehlerText(e))
-    }
-  }
-
-  function wertAusEingabe() {
-    if (frage.typ === 'integer' || frage.typ === 'number') {
-      return Number(eingabe)
-    }
-    return eingabe
-  }
-
-  function textAnfuegen(text) {
-    // diktierter Text wird an die Eingabe angehängt, gesendet wird erst per Knopf
-    setEingabe((alt) => (alt ? alt + ' ' : '') + text)
-  }
-
-  function adresseUebernehmen(text) {
-    // der Adressvorschlag ersetzt die Eingabe, bestätigt wird erst per Knopf
-    setEingabe(text)
-  }
-
-  function meldungSetzen(text, istFehler) {
-    setMeldung(text ? { text: text, fehler: Boolean(istFehler) } : null)
+  if (!hatSteuerung && !frage.ueberspringbar) {
+    return null
   }
 
   function auswahlUmschalten(id) {
-    if (auswahl.includes(id)) {
-      setAuswahl(auswahl.filter((x) => x !== id))
-    } else {
-      setAuswahl([...auswahl, id])
-    }
+    setAuswahl(auswahl.includes(id) ? auswahl.filter((x) => x !== id) : [...auswahl, id])
   }
 
   function kontoHinzufuegen() {
@@ -237,10 +122,353 @@ function App() {
     setProfilname('')
   }
 
-  const istSocialMedia = frage && frage.field_id === 'social_media'
-  // Text der KI, solange er zur aktuellen Frage passt, sonst der Text aus dem Schema
-  const kiAktiv = Boolean(frage && ki && ki.feldId === frage.field_id)
-  const frageText = kiAktiv ? ki.text : frage ? frage.label : ''
+  function labelZu(id) {
+    const treffer = (frage.optionen || []).find((o) => o.id === id)
+    return treffer ? treffer.label : id
+  }
+
+  return (
+    <div className="frage-block">
+      {hatSteuerung && (
+        <p className="frage-label">
+          {frage.label}
+          {mehrfach && <span className="klein"> (Mehrfachauswahl möglich)</span>}
+        </p>
+      )}
+
+      {istSocialMedia && (
+        <>
+          <div className="zeile">
+            <select
+              className="feld"
+              aria-label="Plattform"
+              value={plattform}
+              onChange={(e) => setPlattform(e.target.value)}
+            >
+              {PLATTFORMEN.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="zeile">
+            <input
+              className="feld"
+              aria-label="Profilname"
+              value={profilname}
+              onChange={(e) => setProfilname(e.target.value)}
+              placeholder="Profilname"
+            />
+            <button className="btn btn-zweit" onClick={kontoHinzufuegen}>
+              Hinzufügen
+            </button>
+          </div>
+          <ul className="konten">
+            {konten.map((k, i) => (
+              <li key={i}>
+                {k.plattform}: {k.profilname}
+              </li>
+            ))}
+          </ul>
+          <button
+            className="btn"
+            disabled={beschaeftigt || konten.length === 0}
+            onClick={() =>
+              onAntwort(
+                frage,
+                konten,
+                konten.map((k) => `${k.plattform}: ${k.profilname}`).join(', '),
+              )
+            }
+          >
+            Senden
+          </button>
+        </>
+      )}
+
+      {mehrfach && (
+        <>
+          <div className="chips">
+            {frage.optionen.map((o) => (
+              <button
+                key={o.id}
+                className={'chip' + (auswahl.includes(o.id) ? ' aktiv' : '')}
+                aria-pressed={auswahl.includes(o.id)}
+                disabled={beschaeftigt}
+                onClick={() => auswahlUmschalten(o.id)}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+          <button
+            className="btn"
+            disabled={beschaeftigt || auswahl.length === 0}
+            onClick={() => onAntwort(frage, auswahl, auswahl.map(labelZu).join(', '))}
+          >
+            Senden
+          </button>
+        </>
+      )}
+
+      {einzeln && (
+        <div className="chips">
+          {frage.optionen.map((o) => (
+            <button
+              key={o.id}
+              className="chip"
+              disabled={beschaeftigt}
+              onClick={() => onAntwort(frage, o.id, o.label)}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {liste && (
+        <div className="zeile">
+          <select
+            className="feld"
+            aria-label={frage.label}
+            value={gewaehlt}
+            onChange={(e) => setGewaehlt(e.target.value)}
+          >
+            <option value="">Bitte wählen</option>
+            {optionenListe.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          <button
+            className="btn"
+            disabled={beschaeftigt || !gewaehlt}
+            onClick={() =>
+              onAntwort(
+                frage,
+                gewaehlt,
+                (optionenListe.find((o) => o.id === gewaehlt) || { label: gewaehlt }).label,
+              )
+            }
+          >
+            Senden
+          </button>
+        </div>
+      )}
+
+      {zustimmung && (
+        <button
+          className="btn"
+          disabled={beschaeftigt}
+          onClick={() => onAntwort(frage, true, 'Meine Eltern sind einverstanden')}
+        >
+          Meine Eltern sind einverstanden
+        </button>
+      )}
+
+      {frage.ueberspringbar && (
+        <div className="aktionen">
+          <button
+            className="btn btn-link"
+            disabled={beschaeftigt}
+            onClick={() => onAntwort(frage, null, 'Überspringen')}
+          >
+            {hatSteuerung ? 'Überspringen' : `${frage.label} überspringen`}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function App() {
+  const [token, setToken] = useState(null)
+  const [einwilligung, setEinwilligung] = useState(false)
+  const [nachrichten, setNachrichten] = useState([])
+  const [fragen, setFragen] = useState([])
+  const [sedcard, setSedcard] = useState([])
+  const [fortschritt, setFortschritt] = useState(0)
+  const [fertig, setFertig] = useState(false)
+  const [gesperrt, setGesperrt] = useState(false)
+  const [hinweise, setHinweise] = useState([])
+  const [eingabe, setEingabe] = useState('')
+  const [meldung, setMeldung] = useState(null)
+  const [beschaeftigt, setBeschaeftigt] = useState(false)
+  const [fehler, setFehler] = useState(null)
+  // Hinweise, die schon einmal angezeigt wurden
+  const gesehenRef = useRef([])
+  const endeRef = useRef(null)
+
+  useEffect(() => {
+    if (endeRef.current && endeRef.current.scrollIntoView) {
+      endeRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    }
+  }, [nachrichten, fragen, beschaeftigt])
+
+  async function anfragen(pfad, optionen) {
+    const antwort = await fetch(`${API}/sessions/${token}${pfad}`, optionen)
+    if (!antwort.ok) {
+      throw await serverFehler(antwort, 'Das hat leider nicht geklappt')
+    }
+    return antwort.json()
+  }
+
+  function zustandUebernehmen(daten) {
+    if (daten.gesperrt) {
+      setGesperrt(true)
+      setFragen([])
+      return
+    }
+    if (daten.antwort) {
+      setNachrichten((alt) => [...alt, { rolle: 'assistant', inhalt: daten.antwort }])
+    }
+    setFragen(daten.fragen || [])
+    setSedcard(daten.sedcard || [])
+    setFortschritt(daten.fortschritt || 0)
+    setFertig(Boolean(daten.fertig))
+    // jeder Hinweis wird nur einmal angezeigt
+    const neu = (daten.hinweise || []).filter((h) => !gesehenRef.current.includes(h))
+    gesehenRef.current = [...gesehenRef.current, ...neu]
+    setHinweise(neu)
+  }
+
+  async function statusLaden() {
+    zustandUebernehmen(await anfragen('/status'))
+  }
+
+  async function nachrichtAnfragen(inhalt, modus) {
+    const abbruch = new AbortController()
+    const timer = setTimeout(() => abbruch.abort(), KI_TIMEOUT_MS)
+    try {
+      const daten = await anfragen('/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ inhalt: inhalt, modus: modus }),
+        signal: abbruch.signal,
+      })
+      zustandUebernehmen(daten)
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  async function sessionStarten() {
+    try {
+      const antwort = await fetch(`${API}/sessions`, { method: 'POST' })
+      if (!antwort.ok) {
+        throw new Error('Status ' + antwort.status)
+      }
+      const daten = await antwort.json()
+      setToken(daten.session_token)
+      setEinwilligung(false)
+      setNachrichten([])
+      setFragen([])
+      setSedcard([])
+      setFortschritt(0)
+      setFertig(false)
+      setGesperrt(false)
+      setHinweise([])
+      setEingabe('')
+      setMeldung(null)
+      gesehenRef.current = []
+      setFehler(null)
+    } catch (e) {
+      setFehler(fehlerText(e))
+    }
+  }
+
+  async function einwilligungSenden() {
+    setBeschaeftigt(true)
+    try {
+      const antwort = await fetch(`${API}/sessions/${token}/einwilligung`, { method: 'POST' })
+      if (!antwort.ok) {
+        throw new Error('Status ' + antwort.status)
+      }
+      setEinwilligung(true)
+      setFehler(null)
+      await nachrichtAnfragen('Hallo', 'anfang')
+    } catch (e) {
+      setFehler(fehlerText(e))
+    } finally {
+      setBeschaeftigt(false)
+    }
+  }
+
+  async function textSenden() {
+    const text = eingabe.trim()
+    if (!text || beschaeftigt) {
+      return
+    }
+    setBeschaeftigt(true)
+    setEingabe('')
+    setMeldung(null)
+    setFehler(null)
+    setNachrichten((alt) => [...alt, { rolle: 'user', inhalt: text }])
+    try {
+      await nachrichtAnfragen(text, 'text')
+    } catch (e) {
+      // die Nachricht kam nicht an: zurück ins Feld, damit nichts verloren geht
+      setNachrichten((alt) => alt.slice(0, -1))
+      setEingabe(text)
+      setFehler(fehlerText(e))
+      try {
+        await statusLaden()
+      } catch {
+        // Stand bleibt wie er war
+      }
+    } finally {
+      setBeschaeftigt(false)
+    }
+  }
+
+  async function antwortSenden(frage, wert, anzeige) {
+    // Schaltfläche: erst speichern, dann kommentiert die KI (ohne erneut zu lesen)
+    if (beschaeftigt) {
+      return
+    }
+    setBeschaeftigt(true)
+    setFehler(null)
+    try {
+      const antwort = await fetch(`${API}/sessions/${token}/antworten`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ field_id: frage.field_id, wert: wert }),
+      })
+      if (!antwort.ok) {
+        throw await serverFehler(antwort, 'Ungültige Eingabe')
+      }
+      const daten = await antwort.json()
+      if (daten.gesperrt) {
+        zustandUebernehmen(daten)
+        return
+      }
+      setNachrichten((alt) => [...alt, { rolle: 'user', inhalt: anzeige }])
+      try {
+        await nachrichtAnfragen(anzeige, 'auswahl')
+      } catch (e) {
+        // die Antwort ist gespeichert, nur die KI-Antwort fehlt
+        setFehler(fehlerText(e))
+        await statusLaden()
+      }
+    } catch (e) {
+      setFehler(fehlerText(e))
+    } finally {
+      setBeschaeftigt(false)
+    }
+  }
+
+  function textAnfuegen(text) {
+    // diktierter Text wird an die Eingabe angehängt, gesendet wird erst per Knopf
+    setEingabe((alt) => (alt ? alt + ' ' : '') + text)
+  }
+
+  function meldungSetzen(text, istFehler) {
+    setMeldung(text ? { text: text, fehler: Boolean(istFehler) } : null)
+  }
+
+  const imGespraech = token && einwilligung && !gesperrt
 
   return (
     <>
@@ -255,8 +483,8 @@ function App() {
             <>
               <h1>Willkommen bei Starboxx Scout</h1>
               <p>
-                Melde dich in wenigen Minuten für die Kartei an. Wir fragen dich Schritt
-                für Schritt.
+                Melde dich in wenigen Minuten für die Kartei an. Wir unterhalten uns kurz, du
+                kannst schreiben, diktieren oder die Auswahlfelder antippen.
               </p>
               <button className="btn" onClick={sessionStarten}>
                 Start
@@ -272,181 +500,61 @@ function App() {
                 Gespräch machst. Du kannst jede Frage beantworten oder, wenn sie freiwillig
                 ist, überspringen.
               </p>
-              <button className="btn" onClick={einwilligungSenden}>
+              <p>
+                Deine Nachrichten im Gespräch, auch Name und Wohnort, werden zur Auswertung an
+                den KI-Dienst Google Gemini gesendet. Wenn du einen Adressvorschlag über deinen
+                Standort nutzt, gehen die Koordinaten kurz an den Kartendienst Nominatim
+                (OpenStreetMap) und werden nicht gespeichert.
+              </p>
+              <button className="btn" onClick={einwilligungSenden} disabled={beschaeftigt}>
                 Ich stimme zu
               </button>
             </>
           )}
 
-          {frage && !frage.fertig && !frage.gesperrt && (
-            <>
-              <Hinweise hinweise={hinweise} />
-              {kiAktiv && <p className="klein">{frage.label}</p>}
-              <h2 className="frage">{frageText}</h2>
+          {imGespraech && <Sedcard eintraege={sedcard} fortschritt={fortschritt} />}
 
-              {istSocialMedia && (
-                <>
-                  <div className="zeile">
-                    <select
-                      className="feld"
-                      aria-label="Plattform"
-                      value={plattform}
-                      onChange={(e) => setPlattform(e.target.value)}
-                    >
-                      {PLATTFORMEN.map((p) => (
-                        <option key={p} value={p}>
-                          {p}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="zeile">
-                    <input
-                      className="feld"
-                      aria-label="Profilname"
-                      value={profilname}
-                      onChange={(e) => setProfilname(e.target.value)}
-                      placeholder="Profilname"
-                    />
-                    <button className="btn btn-zweit" onClick={kontoHinzufuegen}>
-                      Hinzufügen
-                    </button>
-                  </div>
-                  <ul className="konten">
-                    {konten.map((k, i) => (
-                      <li key={i}>
-                        {k.plattform}: {k.profilname}
-                      </li>
-                    ))}
-                  </ul>
-                  <button
-                    className="btn"
-                    onClick={() => antwortSenden(konten)}
-                    disabled={konten.length === 0}
-                  >
-                    Senden
-                  </button>
-                </>
-              )}
-
-              {!istSocialMedia && frage.typ === 'multi_choice' && frage.optionen && (
-                <>
-                  <div className="chips">
-                    {frage.optionen.map((o) => (
-                      <button
-                        key={o.id}
-                        className={'chip' + (auswahl.includes(o.id) ? ' aktiv' : '')}
-                        aria-pressed={auswahl.includes(o.id)}
-                        onClick={() => auswahlUmschalten(o.id)}
-                      >
-                        {o.label}
-                      </button>
-                    ))}
-                  </div>
-                  <button className="btn" onClick={() => antwortSenden(auswahl)}>
-                    Senden
-                  </button>
-                </>
-              )}
-
-              {!istSocialMedia && frage.typ !== 'multi_choice' && frage.optionen && (
-                <div className="chips">
-                  {frage.optionen.map((o) => (
-                    <button key={o.id} className="chip" onClick={() => antwortSenden(o.id)}>
-                      {o.label}
-                    </button>
-                  ))}
+          {imGespraech && (
+            <div className="chat" aria-live="polite">
+              {nachrichten.map((n, i) => (
+                <div key={i} className={'blase ' + (n.rolle === 'user' ? 'blase-user' : 'blase-ki')}>
+                  {n.inhalt}
+                </div>
+              ))}
+              {beschaeftigt && (
+                <div className="blase blase-ki blase-tippt" role="status">
+                  …
                 </div>
               )}
-
-              {!istSocialMedia && frage.optionen_quelle && (
-                <div className="zeile">
-                  <select
-                    className="feld"
-                    aria-label={frage.label}
-                    value={gewaehlt}
-                    onChange={(e) => setGewaehlt(e.target.value)}
-                  >
-                    <option value="">Bitte wählen</option>
-                    {optionenListe.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    className="btn"
-                    onClick={() => antwortSenden(gewaehlt)}
-                    disabled={!gewaehlt}
-                  >
-                    Senden
-                  </button>
-                </div>
-              )}
-
-              {!istSocialMedia && frage.typ === 'timestamp' && (
-                <button className="btn" onClick={() => antwortSenden(true)}>
-                  Meine Eltern sind einverstanden
-                </button>
-              )}
-
-              {!istSocialMedia &&
-                !frage.optionen &&
-                !frage.optionen_quelle &&
-                frage.typ !== 'timestamp' && (
-                  <>
-                    <div className="zeile">
-                      <input
-                        className="feld"
-                        aria-label={frage.label}
-                        value={eingabe}
-                        onChange={(e) => setEingabe(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            antwortSenden(wertAusEingabe())
-                          }
-                        }}
-                      />
-                      <Diktat
-                        key={frage.field_id}
-                        onText={textAnfuegen}
-                        onMeldung={meldungSetzen}
-                      />
-                      <button className="btn" onClick={() => antwortSenden(wertAusEingabe())}>
-                        Senden
-                      </button>
-                    </div>
-                    {meldung && (
-                      <p className={meldung.fehler ? 'fehler' : 'klein'} role="status">
-                        {meldung.text}
-                      </p>
-                    )}
-                    {frage.field_id === 'strasse_hausnummer' && (
-                      <Standort api={API} token={token} onAdresse={adresseUebernehmen} />
-                    )}
-                  </>
-                )}
-
-              {frage.ueberspringbar && (
-                <div className="aktionen">
-                  <button className="btn btn-link" onClick={() => antwortSenden(null)}>
-                    Überspringen
-                  </button>
-                </div>
-              )}
-            </>
+            </div>
           )}
 
-          {frage && frage.fertig && (
+          {imGespraech && !fertig && fragen.length > 0 && (
+            <div className="fragen">
+              {fragen.map((f) => (
+                <FrageEingabe
+                  key={f.field_id}
+                  frage={f}
+                  api={API}
+                  beschaeftigt={beschaeftigt}
+                  onAntwort={antwortSenden}
+                  onFehler={setFehler}
+                />
+              ))}
+            </div>
+          )}
+
+          {imGespraech && <Hinweise hinweise={hinweise} />}
+
+          {imGespraech && fertig && (
             <div className="erfolg">
               <h2>Fertig!</h2>
-              <Hinweise hinweise={hinweise} />
               <p>Danke, deine Angaben sind gespeichert. Wir melden uns bei dir.</p>
               <Fotos api={API} token={token} />
             </div>
           )}
 
-          {frage && frage.gesperrt && (
+          {token && einwilligung && gesperrt && (
             <p className="hinweis">Die Anmeldung ist leider nicht möglich.</p>
           )}
 
@@ -454,6 +562,38 @@ function App() {
             <p className="fehler" role="alert">
               Fehler: {fehler}
             </p>
+          )}
+
+          {imGespraech && !fertig && (
+            <div className="eingabeleiste">
+              <div className="zeile">
+                <input
+                  className="feld"
+                  aria-label="Deine Nachricht"
+                  placeholder="Schreibe oder diktiere hier …"
+                  value={eingabe}
+                  disabled={beschaeftigt}
+                  onChange={(e) => setEingabe(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      textSenden()
+                    }
+                  }}
+                />
+                <Diktat key="diktat" onText={textAnfuegen} onMeldung={meldungSetzen} />
+                <button className="btn" onClick={textSenden} disabled={beschaeftigt || !eingabe.trim()}>
+                  Senden
+                </button>
+              </div>
+              {meldung && (
+                <p className={meldung.fehler ? 'fehler' : 'klein'} role="status">
+                  {meldung.text}
+                </p>
+              )}
+              {fragen.some((f) => f.field_id === 'strasse_hausnummer') && (
+                <Standort api={API} token={token} onAdresse={setEingabe} />
+              )}
+            </div>
           )}
 
           {import.meta.env.DEV && token && <p className="klein">Token: {token}</p>}
