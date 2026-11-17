@@ -189,3 +189,22 @@ def test_status_fertig_wenn_nichts_offen():
     assert ergebnis["fertig"] is True
     assert ergebnis["offene"] == []
     assert ergebnis["fortschritt"] == 100
+
+
+# ---------- nach einer Ablehnung ----------
+
+
+def test_nach_ablehnung_wird_nur_die_abgelehnte_angabe_erfragt():
+    llm = MockLLM([json.dumps({"koerpergroesse": 900}), "Bitte korrigieren"])
+    ergebnis = schritt("Ich bin 9 m groß", llm)
+    assert [f["field_id"] for f in ergebnis["offene"]] == ["koerpergroesse"]
+    frage_teil = llm.anweisungen[1].split("Offene Angaben")[1]
+    assert "„Körpergröße (cm)“" in frage_teil
+    assert "„Gewicht (kg)“" not in frage_teil
+    assert ergebnis["fertig"] is False
+
+
+def test_ohne_ablehnung_kommen_die_naechsten_angaben_in_schema_reihenfolge():
+    llm = MockLLM(["{}", "Antwort"])
+    ergebnis = schritt("Hallo", llm)
+    assert [f["field_id"] for f in ergebnis["offene"]] == ["gewicht", "koerpergroesse"]

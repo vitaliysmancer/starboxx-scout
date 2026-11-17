@@ -79,3 +79,21 @@ def test_hinweis_und_freiwillig_stehen_zusammen_in_einer_zeile():
     zeile = next(z for z in text.splitlines() if "„Tätigkeit“" in z)
     assert "(freiwillig)" in zeile
     assert "nicht ihr aktueller Beruf" in zeile
+
+
+def test_anmeldung_fuer_wird_als_selbst_oder_kind_erklaert():
+    anmeldung = {"field_id": "anmeldung_fuer", "label_de": "Anmeldung für"}
+    assert "selbst oder ihr Kind" in dialog_anweisung([anmeldung])
+
+
+def test_taetigkeit_hinweis_nennt_keine_beispiele_zur_auswahl():
+    taetigkeit = {"field_id": "taetigkeit", "label_de": "Tätigkeit"}
+    text = dialog_anweisung([taetigkeit]).lower()
+    assert "schauspiel" not in text
+    assert "moderation" not in text
+
+
+def test_kommentar_ist_konkret_und_ohne_technik():
+    text = dialog_anweisung([HAARFARBE]).lower()
+    assert "wiederhole nicht in jeder antwort" in text
+    assert "erwähne keine datenbank" in text

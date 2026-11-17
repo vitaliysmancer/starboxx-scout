@@ -334,11 +334,15 @@ p {
 /* ---------- Sedcard und Fortschritt ---------- */
 
 .sedcard {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   margin-bottom: 1rem;
   padding: 0.6rem 0.9rem;
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius);
   background: var(--color-bg-light);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 .sedcard summary {
@@ -363,6 +367,8 @@ p {
 
 .sed-liste {
   margin: 0;
+  max-height: 30vh;
+  overflow-y: auto;
 }
 
 .sed-zeile {

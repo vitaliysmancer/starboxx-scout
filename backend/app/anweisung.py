@@ -12,6 +12,8 @@ DIALOG_KOMMENTAR = (
     "Gehe zuerst in ein bis zwei kurzen Sätzen persönlich auf die Nachricht der Person ein und sei wertschätzend. "
     "Du darfst den Vornamen oder den Wohnort erwähnen, wenn die Person ihn genannt hat. "
     "Das Gespräch läuft bereits: Begrüße die Person nicht noch einmal und beginne nicht mit „Hallo“. "
+    "Gehe konkret auf den Inhalt ein und wiederhole nicht in jeder Antwort, dass du dich freust. "
+    "Erwähne keine Datenbank und keine Technik. "
     "Mache keine Versprechen zu Aufträgen oder Chancen und erfinde keine Fakten."
 )
 
@@ -23,9 +25,10 @@ DIALOG_FRAGEN = (
 
 # Zusätzliche Erklärung für Angaben, die das Modell sonst falsch versteht
 FRAGE_HINWEISE = {
+    "anmeldung_fuer": "Gemeint ist, ob sich die Person selbst oder ihr Kind anmeldet.",
     "taetigkeit": (
-        "Gemeint ist, als was die Person bei Starboxx arbeiten möchte, zum Beispiel "
-        "Schauspiel, Model oder Moderation, nicht ihr aktueller Beruf."
+        "Gemeint ist, als was die Person bei Starboxx vor der Kamera oder auf der Bühne "
+        "arbeiten möchte, nicht ihr aktueller Beruf."
     ),
     "beruf": "Gemeint ist die Frage nach dem aktuellen Beruf der Person.",
 }

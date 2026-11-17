@@ -78,6 +78,9 @@ def schritt_ausfuehren(
             antworten[feld_id] = gueltig[feld_id]
 
     status = status_bauen(felder, antworten, uebersprungen, heute, bezeichnungen, anzahl)
+    if abgelehnt:
+        # erst die abgelehnten Angaben klären, noch keine neuen Fragen
+        status["offene"] = [f for f in felder if f["field_id"] in abgelehnt][:anzahl]
     offene = status["offene"]
     felder_nach_id = {f["field_id"]: f for f in felder}
     neu = sedcard_bauen(felder, erkannt, heute, bezeichnungen)
