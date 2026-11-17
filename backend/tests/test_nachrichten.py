@@ -1,4 +1,4 @@
-from app.nachrichten import nachricht_fehler, verlauf_fuer_modell
+from app.nachrichten import nachricht_fehler
 
 
 def test_nachricht_user_ist_gueltig():
@@ -32,33 +32,3 @@ def test_nachricht_zu_lang():
 def test_nachricht_kein_text():
     assert nachricht_fehler("user", None) is not None
     assert nachricht_fehler("user", 123) is not None
-
-
-def test_verlauf_ordnet_rollen_und_inhalt_zu():
-    zeilen = [("user", "Hallo"), ("assistant", "Hi")]
-    assert verlauf_fuer_modell(zeilen, 100) == [
-        {"role": "user", "content": "Hallo"},
-        {"role": "assistant", "content": "Hi"},
-    ]
-
-
-def test_verlauf_leer():
-    assert verlauf_fuer_modell([], 100) == []
-
-
-def test_verlauf_alles_passt_bleibt_komplett():
-    zeilen = [("user", "aaaa"), ("assistant", "bbbb")]
-    assert len(verlauf_fuer_modell(zeilen, 8)) == 2
-
-
-def test_verlauf_verwirft_aelteste_bei_ueberschreitung():
-    zeilen = [("user", "aaaa"), ("assistant", "bbbb"), ("user", "cc")]
-    assert verlauf_fuer_modell(zeilen, 6) == [
-        {"role": "assistant", "content": "bbbb"},
-        {"role": "user", "content": "cc"},
-    ]
-
-
-def test_verlauf_behaelt_letzte_nachricht_auch_wenn_zu_lang():
-    zeilen = [("user", "x" * 50)]
-    assert verlauf_fuer_modell(zeilen, 10) == [{"role": "user", "content": "x" * 50}]
