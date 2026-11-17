@@ -590,7 +590,8 @@ function App() {
                   {meldung.text}
                 </p>
               )}
-              {fragen.some((f) => f.field_id === 'strasse_hausnummer') && (
+              {/* Standort-Knopf beim Wohnort und bei der Straße */}
+              {fragen.some((f) => f.field_id === 'wohnort' || f.field_id === 'strasse_hausnummer') && (
                 <Standort api={API} token={token} onAdresse={setEingabe} />
               )}
             </div>

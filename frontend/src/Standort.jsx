@@ -26,6 +26,18 @@ function standortFehlerText(e) {
   return fehlerText(e)
 }
 
+function adressText(vorschlag) {
+  // ein Satz, aus dem der Scout Wohnort und Straße lesen kann
+  const strasse = vorschlag.strasse_hausnummer
+  if (vorschlag.ort && strasse) {
+    return `Ich wohne in ${vorschlag.ort}, ${strasse}`
+  }
+  if (vorschlag.ort) {
+    return `Ich wohne in ${vorschlag.ort}`
+  }
+  return strasse || ''
+}
+
 function Standort({ api, token, onAdresse }) {
   const [laeuft, setLaeuft] = useState(false)
   const [meldung, setMeldung] = useState(null)
@@ -47,18 +59,17 @@ function Standort({ api, token, onAdresse }) {
         throw await serverFehler(antwort, 'Die Adresse konnte nicht ermittelt werden')
       }
       const daten = await antwort.json()
-      if (!daten.vorschlag) {
+      const text = daten.vorschlag ? adressText(daten.vorschlag) : ''
+      if (!text) {
         setMeldung({
           text: 'Zu deinem Standort wurde keine Adresse gefunden. Bitte gib sie selbst ein.',
           fehler: true,
         })
         return
       }
-      onAdresse(daten.vorschlag.strasse_hausnummer)
-      const ort = [daten.vorschlag.plz, daten.vorschlag.ort].filter(Boolean).join(' ')
-      const wo = ort ? `Adresse in ${ort} gefunden. ` : ''
+      onAdresse(text)
       setMeldung({
-        text: `${wo}Bitte prüfe Straße und Hausnummer und bestätige mit „Senden“.`,
+        text: 'Adresse gefunden. Bitte prüfe sie im Eingabefeld und bestätige mit „Senden“.',
         fehler: false,
       })
     } catch (e) {

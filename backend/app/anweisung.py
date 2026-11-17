@@ -33,6 +33,14 @@ FRAGE_HINWEISE = {
         "arbeiten möchte, nicht ihr aktueller Beruf."
     ),
     "beruf": "Gemeint ist die Frage nach dem aktuellen Beruf der Person.",
+    "wohnort": (
+        "Gemeint ist die Stadt, in der die Person wohnt. Erwähne kurz, dass der Knopf "
+        "„Standort verwenden“ unter dem Eingabefeld Wohnort und Straße ins Eingabefeld einträgt."
+    ),
+    "strasse_hausnummer": (
+        "Erwähne kurz, dass der Knopf „Standort verwenden“ unter dem Eingabefeld "
+        "die Adresse ins Eingabefeld einträgt."
+    ),
 }
 
 DIALOG_KIND = (
