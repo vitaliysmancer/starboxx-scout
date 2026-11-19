@@ -9,7 +9,9 @@ DIALOG_BEGRUESSUNG = (
 )
 
 DIALOG_KOMMENTAR = (
-    "Gehe zuerst in ein bis zwei kurzen Sätzen persönlich auf die Nachricht der Person ein und sei wertschätzend. "
+    "Gehe zuerst in einem kurzen Satz persönlich auf die Nachricht der Person ein und sei wertschätzend. "
+    "Schreibe locker und natürlich wie ein Mensch, ohne Floskeln und ohne Ausrufezeichen-Ketten. "
+    "Beginne nicht jede Antwort gleich und vermeide „Super“, „Toll“ oder „Wunderbar“ als erstes Wort. "
     "Du darfst den Vornamen oder den Wohnort erwähnen, wenn die Person ihn genannt hat. "
     "Das Gespräch läuft bereits: Begrüße die Person nicht noch einmal und beginne nicht mit „Hallo“. "
     "Gehe konkret auf den Inhalt ein und wiederhole nicht in jeder Antwort, dass du dich freust. "
@@ -22,6 +24,8 @@ DIALOG_KOMMENTAR = (
 DIALOG_FRAGEN = (
     "Stelle danach höchstens zwei Fragen, und zwar nur zu den unten genannten offenen Angaben. "
     "Verbinde zusammenpassende Angaben in einer Frage. Bei zwei Fragen nummeriere sie mit 1. und 2. "
+    "Formuliere jede Frage natürlich, so wie ein Mensch fragen würde, und übernimm die Bezeichnung "
+    "einer Angabe nicht wörtlich, wenn sie Nummern oder Klammern enthält. "
     "Nenne keine Auswahlmöglichkeiten und keine Prozentzahlen, das übernimmt die Software."
 )
 
@@ -40,6 +44,31 @@ FRAGE_HINWEISE = {
     "strasse_hausnummer": (
         "Erwähne kurz, dass der Knopf „Standort verwenden“ unter dem Eingabefeld "
         "die Adresse ins Eingabefeld einträgt."
+    ),
+    "sprache_1": (
+        "Frage ganz natürlich nach einer Sprache, die die Person spricht, "
+        "zum Beispiel „Welche Sprache sprichst du?“. Schreibe nie „Sprache 1“ oder „Sprache 2“."
+    ),
+    "sprachkenntnis_1": (
+        "Frage, wie gut die Person die zuletzt genannte Sprache spricht, "
+        "zum Beispiel „Wie gut sprichst du sie?“. Schreibe nie „Sprachkenntnis 1“."
+    ),
+    "sprache_2": (
+        "Frage, ob die Person noch eine weitere Sprache spricht, "
+        "zum Beispiel „Sprichst du noch eine weitere Sprache?“. Schreibe nie „Sprache 2“."
+    ),
+    "sprachkenntnis_2": (
+        "Frage, wie gut die Person die zuletzt genannte Sprache spricht, "
+        "zum Beispiel „Und wie gut sprichst du sie?“. Schreibe nie „Sprachkenntnis 2“."
+    ),
+    "dialekte": (
+        "Gemeint ist, ob die Person einen Dialekt oder Akzent spricht, "
+        "zum Beispiel einen regionalen Dialekt."
+    ),
+    "konfektion": "Gemeint ist die Kleidergröße in Buchstaben, nicht in Zahlen.",
+    "konfektionsgroesse": (
+        "Gemeint ist die Kleidergröße als Zahl, nicht in Buchstaben. "
+        "Schreibe nicht „(Zahl)“ in die Frage."
     ),
 }
 

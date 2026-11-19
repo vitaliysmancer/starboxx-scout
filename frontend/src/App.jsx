@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { flushSync } from 'react-dom'
 import Diktat from './Diktat.jsx'
 import Fotos from './Fotos.jsx'
 import Standort from './Standort.jsx'
@@ -13,6 +14,16 @@ const KI_TIMEOUT_MS = 40000
 const HINWEIS_TEXTE = {
   bmi_pruefen:
     'Deine Angaben zu Größe und Gewicht wirken ungewöhnlich. Bitte prüfe sie noch einmal.',
+}
+
+// Fragen mit eigener Steuerung (Schaltflächen, Listen); alle anderen beantwortet man im Eingabefeld
+function frageHatSteuerung(frage) {
+  return (
+    frage.field_id === 'social_media' ||
+    frage.typ === 'timestamp' ||
+    Boolean(frage.optionen) ||
+    Boolean(frage.optionen_quelle)
+  )
 }
 
 function Hinweise({ hinweise }) {
@@ -32,33 +43,51 @@ function Hinweise({ hinweise }) {
 }
 
 function Sedcard({ eintraege, fortschritt }) {
+  // zugeklappt nur eine schmale Zeile mit Prozentzahl, aufgeklappt die Liste über dem Gespräch
+  const [offen, setOffen] = useState(false)
   return (
-    <details className="sedcard" open>
-      <summary>
-        Deine Sedcard <span className="klein">{fortschritt} %</span>
-      </summary>
+    <div className="sedcard">
+      <button
+        type="button"
+        className="sedcard-kopf"
+        aria-expanded={offen}
+        onClick={() => setOffen(!offen)}
+      >
+        <span>Deine Sedcard</span>
+        <span className="sedcard-prozent">{fortschritt} %</span>
+        <span className="sedcard-pfeil" aria-hidden="true">
+          {offen ? '▲' : '▼'}
+        </span>
+      </button>
       <div
         className="fortschritt"
         role="progressbar"
+        aria-label="Fortschritt"
         aria-valuenow={fortschritt}
         aria-valuemin={0}
         aria-valuemax={100}
       >
         <div className="fortschritt-balken" style={{ width: fortschritt + '%' }} />
       </div>
-      {eintraege.length === 0 ? (
-        <p className="klein">Noch keine Angaben.</p>
-      ) : (
-        <dl className="sed-liste">
-          {eintraege.map((e) => (
-            <div key={e.field_id} className="sed-zeile">
-              <dt>{e.label}</dt>
-              <dd>{e.werte.join(', ')}</dd>
-            </div>
-          ))}
-        </dl>
+      {offen && (
+        <div className="sedcard-panel">
+          <div className="leiste-innen">
+            {eintraege.length === 0 ? (
+              <p className="klein">Noch keine Angaben.</p>
+            ) : (
+              <dl className="sed-liste">
+                {eintraege.map((e) => (
+                  <div key={e.field_id} className="sed-zeile">
+                    <dt>{e.label}</dt>
+                    <dd>{e.werte.join(', ')}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+        </div>
       )}
-    </details>
+    </div>
   )
 }
 
@@ -103,7 +132,7 @@ function FrageEingabe({ frage, api, beschaeftigt, onAntwort, onFehler }) {
   const einzeln = !istSocialMedia && !mehrfach && Boolean(frage.optionen)
   const liste = !istSocialMedia && Boolean(frage.optionen_quelle)
   const zustimmung = !istSocialMedia && frage.typ === 'timestamp'
-  const hatSteuerung = istSocialMedia || mehrfach || einzeln || liste || zustimmung
+  const hatSteuerung = frageHatSteuerung(frage)
 
   if (!hatSteuerung && !frage.ueberspringbar) {
     return null
@@ -297,15 +326,31 @@ function App() {
   const [meldung, setMeldung] = useState(null)
   const [beschaeftigt, setBeschaeftigt] = useState(false)
   const [fehler, setFehler] = useState(null)
+  // Eingabefeld bei Fragen mit Schaltflächen nur auf Wunsch zeigen
+  const [schreiben, setSchreiben] = useState(false)
   // Hinweise, die schon einmal angezeigt wurden
   const gesehenRef = useRef([])
   const endeRef = useRef(null)
 
+  const letzteRef = useRef(null)
+  const eingabeRef = useRef(null)
+
+  // neue Antwort des Scouts: Anfang der Nachricht zeigen, damit nichts überlesen wird;
+  // eigene Nachricht und Wartepunkte: ans Ende
   useEffect(() => {
-    if (endeRef.current && endeRef.current.scrollIntoView) {
+    const letzte = nachrichten[nachrichten.length - 1]
+    if (letzte && letzte.rolle === 'assistant' && letzteRef.current) {
+      letzteRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else if (endeRef.current) {
       endeRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' })
     }
-  }, [nachrichten, fragen, beschaeftigt])
+  }, [nachrichten])
+
+  useEffect(() => {
+    if (beschaeftigt && endeRef.current) {
+      endeRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    }
+  }, [beschaeftigt])
 
   async function anfragen(pfad, optionen) {
     const antwort = await fetch(`${API}/sessions/${token}${pfad}`, optionen)
@@ -372,6 +417,7 @@ function App() {
       setHinweise([])
       setEingabe('')
       setMeldung(null)
+      setSchreiben(false)
       gesehenRef.current = []
       setFehler(null)
     } catch (e) {
@@ -403,6 +449,7 @@ function App() {
     }
     setBeschaeftigt(true)
     setEingabe('')
+    setSchreiben(false)
     setMeldung(null)
     setFehler(null)
     setNachrichten((alt) => [...alt, { rolle: 'user', inhalt: text }])
@@ -412,6 +459,7 @@ function App() {
       // die Nachricht kam nicht an: zurück ins Feld, damit nichts verloren geht
       setNachrichten((alt) => alt.slice(0, -1))
       setEingabe(text)
+      setSchreiben(true)
       setFehler(fehlerText(e))
       try {
         await statusLaden()
@@ -468,14 +516,32 @@ function App() {
     setMeldung(text ? { text: text, fehler: Boolean(istFehler) } : null)
   }
 
+  function schreibenOeffnen() {
+    // synchron rendern, damit die Tastatur beim Tippen auf dem Handy aufgeht
+    flushSync(() => setSchreiben(true))
+    if (eingabeRef.current) {
+      eingabeRef.current.focus()
+    }
+  }
+
+  function adresseUebernehmen(text) {
+    setEingabe(text)
+    setSchreiben(true)
+  }
+
   const imGespraech = token && einwilligung && !gesperrt
+  const leisteSichtbar = imGespraech && !fertig
+  // Freitext-Fragen brauchen das Eingabefeld, bei Fragen mit Schaltflächen reicht ein kleiner Knopf
+  const eingabeSichtbar = schreiben || fragen.length === 0 || fragen.some((f) => !frageHatSteuerung(f))
 
   return (
-    <>
+    <div className="app">
       <header className="kopf">
         <span className="marke">Starboxx</span>
         <span className="produkt">Scout</span>
       </header>
+
+      {imGespraech && <Sedcard eintraege={sedcard} fortschritt={fortschritt} />}
 
       <main className="seite">
         <section className="karte">
@@ -512,12 +578,14 @@ function App() {
             </>
           )}
 
-          {imGespraech && <Sedcard eintraege={sedcard} fortschritt={fortschritt} />}
-
           {imGespraech && (
             <div className="chat" aria-live="polite">
               {nachrichten.map((n, i) => (
-                <div key={i} className={'blase ' + (n.rolle === 'user' ? 'blase-user' : 'blase-ki')}>
+                <div
+                  key={i}
+                  ref={i === nachrichten.length - 1 ? letzteRef : null}
+                  className={'blase ' + (n.rolle === 'user' ? 'blase-user' : 'blase-ki')}
+                >
                   {n.inhalt}
                 </div>
               ))}
@@ -541,6 +609,10 @@ function App() {
                   onFehler={setFehler}
                 />
               ))}
+              {/* Standort-Knopf beim Wohnort und bei der Straße */}
+              {fragen.some((f) => f.field_id === 'wohnort' || f.field_id === 'strasse_hausnummer') && (
+                <Standort api={API} token={token} onAdresse={adresseUebernehmen} />
+              )}
             </div>
           )}
 
@@ -558,19 +630,37 @@ function App() {
             <p className="hinweis">Die Anmeldung ist leider nicht möglich.</p>
           )}
 
-          {fehler && (
+          {fehler && !leisteSichtbar && (
             <p className="fehler" role="alert">
               Fehler: {fehler}
             </p>
           )}
 
-          {imGespraech && !fertig && (
-            <div className="eingabeleiste">
-              <div className="zeile">
+          {import.meta.env.DEV && token && <p className="klein">Token: {token}</p>}
+          <div ref={endeRef} />
+        </section>
+      </main>
+
+      {leisteSichtbar && (
+        <div className="eingabeleiste">
+          <div className="leiste-innen">
+            {fehler && (
+              <p className="fehler" role="alert">
+                Fehler: {fehler}
+              </p>
+            )}
+            {meldung && (
+              <p className={meldung.fehler ? 'fehler' : 'klein'} role="status">
+                {meldung.text}
+              </p>
+            )}
+            {eingabeSichtbar ? (
+              <div className="eingabe-zeile">
                 <input
+                  ref={eingabeRef}
                   className="feld"
                   aria-label="Deine Nachricht"
-                  placeholder="Schreibe oder diktiere hier …"
+                  placeholder="Deine Antwort …"
                   value={eingabe}
                   disabled={beschaeftigt}
                   onChange={(e) => setEingabe(e.target.value)}
@@ -585,22 +675,15 @@ function App() {
                   Senden
                 </button>
               </div>
-              {meldung && (
-                <p className={meldung.fehler ? 'fehler' : 'klein'} role="status">
-                  {meldung.text}
-                </p>
-              )}
-              {/* Standort-Knopf beim Wohnort und bei der Straße */}
-              {fragen.some((f) => f.field_id === 'wohnort' || f.field_id === 'strasse_hausnummer') && (
-                <Standort api={API} token={token} onAdresse={setEingabe} />
-              )}
-            </div>
-          )}
-
-          {import.meta.env.DEV && token && <p className="klein">Token: {token}</p>}
-        </section>
-      </main>
-    </>
+            ) : (
+              <button type="button" className="schreiben-knopf" onClick={schreibenOeffnen}>
+                Lieber schreiben oder diktieren
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
 

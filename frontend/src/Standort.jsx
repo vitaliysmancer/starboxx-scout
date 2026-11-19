@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { serverFehler, fehlerText } from './fehler.js'
 import './Standort.css'
+
+const ADRESSE_SELBST = 'Oder tippe deine Adresse einfach ein.'
 
 function positionHolen() {
   return new Promise((resolve, reject) => {
@@ -12,16 +14,32 @@ function positionHolen() {
   })
 }
 
+function istIphone() {
+  return /iPhone|iPad|iPod/.test(navigator.userAgent)
+}
+
 function standortFehlerText(e) {
   // Fehler des Browsers haben einen Zahlencode: 1 = verweigert, 2 = nicht verfügbar, 3 = Zeitüberschreitung
   if (e && typeof e.code === 'number') {
     if (e.code === 1) {
-      return 'Der Standort wurde nicht freigegeben.'
+      if (istIphone()) {
+        return (
+          'Der Standort wurde nicht freigegeben. Tippe in Safari auf „aA“ › Website-Einstellungen › ' +
+          'Standort › Erlauben. Außerdem muss unter Einstellungen › Datenschutz & Sicherheit › ' +
+          'Ortungsdienste der Eintrag „Safari-Websites“ aktiviert sein. ' +
+          ADRESSE_SELBST
+        )
+      }
+      return (
+        'Der Standort wurde nicht freigegeben. Erlaube ihn in den Website-Einstellungen deines ' +
+        'Browsers. ' +
+        ADRESSE_SELBST
+      )
     }
     if (e.code === 3) {
-      return 'Die Standortabfrage hat zu lange gedauert.'
+      return 'Die Standortabfrage hat zu lange gedauert. ' + ADRESSE_SELBST
     }
-    return 'Der Standort ist gerade nicht verfügbar.'
+    return 'Der Standort ist gerade nicht verfügbar. ' + ADRESSE_SELBST
   }
   return fehlerText(e)
 }
@@ -41,6 +59,14 @@ function adressText(vorschlag) {
 function Standort({ api, token, onAdresse }) {
   const [laeuft, setLaeuft] = useState(false)
   const [meldung, setMeldung] = useState(null)
+  const meldungRef = useRef(null)
+
+  // Hinweis ins Bild holen, damit er nicht unter der Eingabeleiste verschwindet
+  useEffect(() => {
+    if (meldung && meldungRef.current) {
+      meldungRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }, [meldung])
 
   async function verwenden() {
     setMeldung(null)
@@ -95,7 +121,7 @@ function Standort({ api, token, onAdresse }) {
         </a>
       </p>
       {meldung && (
-        <p className={meldung.fehler ? 'fehler' : 'klein'} role="status">
+        <p ref={meldungRef} className={meldung.fehler ? 'fehler' : 'klein'} role="status">
           {meldung.text}
         </p>
       )}
