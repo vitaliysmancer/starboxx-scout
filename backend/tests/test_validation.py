@@ -10,7 +10,7 @@ def fields():
 
 
 def test_schema_laedt(fields):
-    assert len(fields) == 32
+    assert len(fields) == 38
     assert "geburtsdatum" in fields
 
 

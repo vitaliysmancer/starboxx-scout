@@ -90,6 +90,10 @@ def _check_text(field: dict, value) -> str | None:
     if maximum is not None and len(value) > maximum:
         return f"Der Text darf höchstens {maximum} Zeichen lang sein."
 
+    muster = field.get("pattern")
+    if muster is not None and not re.fullmatch(muster, value):
+        return field.get("pattern_fehler", "Bitte das vorgegebene Format verwenden.")
+
     return None
 
 

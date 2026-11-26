@@ -17,6 +17,8 @@ NICHT_EXTRAHIERBAR = frozenset(
         "sprache_2",
         "sprachkenntnis_2",
         "konfektionsgroesse",
+        "land",
+        "nationalitaet",
     }
 )
 

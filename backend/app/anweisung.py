@@ -65,6 +65,12 @@ FRAGE_HINWEISE = {
         "Gemeint ist, ob die Person einen Dialekt oder Akzent spricht, "
         "zum Beispiel einen regionalen Dialekt."
     ),
+    "anrede": "Gemeint ist die Anrede der Person (Frau, Herr oder Divers), nicht die Begrüßung.",
+    "familienstand": "Gemeint ist der Familienstand, zum Beispiel ledig oder verheiratet.",
+    "plz": "Gemeint ist die Postleitzahl des Wohnorts.",
+    "land": "Gemeint ist das Land, in dem die Person wohnt.",
+    "nationalitaet": "Gemeint ist die Staatsangehörigkeit der Person, nicht das Wohnland.",
+    "mobilnummer": "Gemeint ist eine Handynummer zusätzlich zur Telefonnummer.",
     "konfektion": "Gemeint ist die Kleidergröße in Buchstaben, nicht in Zahlen.",
     "konfektionsgroesse": (
         "Gemeint ist die Kleidergröße als Zahl, nicht in Buchstaben. "

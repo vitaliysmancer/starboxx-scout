@@ -4,6 +4,7 @@ OPTIONEN = {
     "sprachlevel": ("id_sprachlevel", "sprachlevel_de"),
     "konfektionsgroessen": ("id_konfektionsgroesse", "konfektionsgroesse"),
     "konfektion": ("id_konfektion", "konfektion_de"),
+    "laender": ("id_land", "land_de"),
 }
 
 # Name aus dem Feldschema (options_source) -> Name der Liste in OPTIONEN
@@ -12,6 +13,7 @@ QUELLE_ZU_LISTE = {
     "id_sprachlevel": "sprachlevel",
     "id_konfektionsgroesse": "konfektionsgroessen",
     "id_konfektion": "konfektion",
+    "id_land": "laender",
 }
 
 

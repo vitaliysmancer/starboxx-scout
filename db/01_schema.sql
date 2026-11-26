@@ -77,6 +77,17 @@ CREATE TABLE id_konfektionsgroesse (
     PRIMARY KEY (id_konfektionsgroesse)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE id_land (
+    id_land               INT(11)       NOT NULL,
+    reihenfolge           INT(11)       NOT NULL,
+    land_de               VARCHAR(255)  NOT NULL,
+    land_en               VARCHAR(255)  NOT NULL,
+    iso_code              VARCHAR(5)    NULL,
+    zeitpunkt_erstellung  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    zeitpunkt_aenderung   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_land)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE id_starboxx_aussehen (
     id_starboxx_aussehen  VARCHAR(50)   NOT NULL,
     reihenfolge           INT(11)       NOT NULL,
@@ -148,6 +159,12 @@ CREATE TABLE profil (
     brustumfang            INT(11)        NULL,
     schuhgroesse           DECIMAL (3,1)  NULL,
     beruf_freitext         VARCHAR(255)   NULL,
+    anrede                 VARCHAR(20)    NULL,
+    familienstand          VARCHAR(30)    NULL,
+    plz                    VARCHAR(10)    NULL,
+    id_land                INT(11)        NULL,
+    id_nationalitaet       INT(11)        NULL,
+    mobilnummer            VARCHAR(50)    NULL,
     PRIMARY KEY (id_profil),
     UNIQUE KEY uq_profil_session (id_session),
     CONSTRAINT fk_profil_session FOREIGN KEY (id_session)
@@ -161,7 +178,11 @@ CREATE TABLE profil (
     CONSTRAINT fk_profil_konfektion FOREIGN KEY (id_konfektion)
         REFERENCES id_konfektion (id_konfektion),
     CONSTRAINT fk_profil_konfektionsgroesse FOREIGN KEY (id_konfektionsgroesse)
-        REFERENCES id_konfektionsgroesse (id_konfektionsgroesse)
+        REFERENCES id_konfektionsgroesse (id_konfektionsgroesse),
+    CONSTRAINT fk_profil_land FOREIGN KEY (id_land)
+        REFERENCES id_land (id_land),
+    CONSTRAINT fk_profil_nationalitaet FOREIGN KEY (id_nationalitaet)
+        REFERENCES id_land (id_land)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE profil_sprache (

@@ -1,7 +1,7 @@
 {
   "_status": "ENTWURF",
-  "_version": "0.12",
-  "_quelle": "Tabellen des Praxisbetreuers; Listenwerte als numerische IDs (id_*), nur \"Aussehen, Typ\" als Textschlüssel (id_starboxx_aussehen); Stand 04.11.2026 (mit Antworten des Praxisbetreuers vom 31.10.2026 und 04.11.2026: Anmeldung für andere Personen und Minderjährige, Geburtsdatum, Telefonnummer bei Kindern, Sprache Swahili)",
+  "_version": "0.13",
+  "_quelle": "Tabellen des Praxisbetreuers; Listenwerte als numerische IDs (id_*), nur \"Aussehen, Typ\" als Textschlüssel (id_starboxx_aussehen); Stand 26.11.2026 (Felder des Portals nach der Mail des Praxisbetreuers vom 29.10.2026 ergänzt); Stand 04.11.2026 (mit Antworten des Praxisbetreuers vom 31.10.2026 und 04.11.2026: Anmeldung für andere Personen und Minderjährige, Geburtsdatum, Telefonnummer bei Kindern, Sprache Swahili)",
   "fields": [
     {
       "field_id": "geburtsdatum",
@@ -21,7 +21,7 @@
       "field_id": "taetigkeit",
       "label_de": "Tätigkeit",
       "type": "multi_choice",
-      "required": false,
+      "required": true,
       "options_source": "id_beruf",
       "options": [
         {
@@ -110,7 +110,30 @@
           "label_en": "audience"
         }
       ],
-      "note": "Praxisbetreuer 29.10.2026: Abfrage ja, mehrere Werte möglich; Selbsteinschätzung bzw. Wunschvorstellung (Interesse und Fähigkeiten)"
+      "note": "Praxisbetreuer 29.10.2026: Abfrage ja, mehrere Werte möglich; Selbsteinschätzung bzw. Wunschvorstellung (Interesse und Fähigkeiten); Portal „Einsatz als“ ist Pflicht (Sternchen), daher seit v0.13 auch hier Pflicht",
+      "required_in_portal": true
+    },
+    {
+      "field_id": "anrede",
+      "label_de": "Anrede",
+      "type": "single_choice",
+      "required": true,
+      "required_in_portal": true,
+      "options": [
+        {
+          "value": "frau",
+          "label_de": "Frau"
+        },
+        {
+          "value": "herr",
+          "label_de": "Herr"
+        },
+        {
+          "value": "divers",
+          "label_de": "Divers"
+        }
+      ],
+      "note": "Portal: Anrede ist Pflicht (Sternchen). Werte sind eine Annahme (Frau, Herr, Divers), die Liste des Portals liegt nicht vor [mit Praxisbetreuer bestätigen]"
     },
     {
       "field_id": "vorname",
@@ -129,12 +152,78 @@
       "note": "Beispiel-Prompt des Praxisbetreuers vom 17.11.2026 (Basisdaten); geht als Teil der Nachricht an die Gemini-API"
     },
     {
+      "field_id": "familienstand",
+      "label_de": "Familienstand",
+      "type": "single_choice",
+      "required": true,
+      "required_in_portal": true,
+      "options": [
+        {
+          "value": "ledig",
+          "label_de": "ledig"
+        },
+        {
+          "value": "verheiratet",
+          "label_de": "verheiratet"
+        },
+        {
+          "value": "geschieden",
+          "label_de": "geschieden"
+        },
+        {
+          "value": "verwitwet",
+          "label_de": "verwitwet"
+        },
+        {
+          "value": "partnerschaft",
+          "label_de": "in Partnerschaft"
+        }
+      ],
+      "note": "Portal: Familienstand ist Pflicht (Sternchen). Werte sind eine Annahme, die Liste des Portals liegt nicht vor [mit Praxisbetreuer bestätigen]"
+    },
+    {
       "field_id": "wohnort",
       "label_de": "Wohnort",
       "type": "text",
       "required": true,
       "max_length": 100,
       "note": "Beispiel-Prompt des Praxisbetreuers vom 17.11.2026: Wohnort und Bundesland; im MVP nur der Ort, das Bundesland lässt sich daraus ableiten [mit Praxisbetreuer bestätigen]"
+    },
+    {
+      "field_id": "strasse_hausnummer",
+      "label_de": "Straße und Hausnummer",
+      "type": "text",
+      "required": true,
+      "required_in_portal": true,
+      "note": "Portal: Straße/Nr. ist Pflicht (Sternchen), seit v0.13 auch hier; steht direkt beim Wohnort, damit der Knopf „Standort verwenden“ beide Angaben füllt"
+    },
+    {
+      "field_id": "plz",
+      "label_de": "Postleitzahl",
+      "type": "text",
+      "required": true,
+      "required_in_portal": true,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 -]{1,8}[A-Za-z0-9]$",
+      "pattern_fehler": "Bitte eine gültige Postleitzahl angeben.",
+      "note": "Portal: PLZ ist Pflicht (Sternchen). Allgemeines Format von 3 bis 10 Zeichen (Ziffern, Buchstaben, Leerzeichen, Bindestrich), damit auch Adressen im Ausland gehen"
+    },
+    {
+      "field_id": "land",
+      "label_de": "Land",
+      "type": "single_choice",
+      "required": true,
+      "required_in_portal": true,
+      "options_source": "id_land",
+      "note": "Portal: Land ist Pflicht (Sternchen). Liste id_land aus der Referenztabelle des Praxisbetreuers (Platzhalter „Bitte wählen“ entfällt); Auswahl per Liste, keine Erkennung aus Freitext"
+    },
+    {
+      "field_id": "nationalitaet",
+      "label_de": "Nationalität",
+      "type": "single_choice",
+      "required": true,
+      "required_in_portal": true,
+      "options_source": "id_land",
+      "note": "Portal: Nationalität ist Pflicht (Sternchen). Es gibt keine eigene Liste, daher dieselbe Länderliste id_land wie beim Land [mit Praxisbetreuer bestätigen]"
     },
     {
       "field_id": "aussehen_typ",
@@ -759,17 +848,11 @@
       "note": "Freitext, echter Beruf (z. B. Student, Maler/Lackierer); Praxisbetreuer 27.10.2026"
     },
     {
-      "field_id": "strasse_hausnummer",
-      "label_de": "Straße und Hausnummer",
-      "type": "text",
-      "required": false
-    },
-    {
       "field_id": "telefonnummer",
       "label_de": "Telefonnummer",
       "type": "phone",
       "required": true,
-      "note": "Pflichtfeld: mindestens eine Nummer (Mobil oder Telefon), wie im Portal; Vitali 30.10.2026; Format-Prüfung; Praxisbetreuer 04.11.2026: Bei einer Anmeldung für ein Kind entscheiden Eltern bzw. Kind selbst, welche Nummer sie angeben; seit v0.10 Prüfung mit der Bibliothek phonenumbers (Standardregion DE); ob die Nummer der Person gehört, wird nicht geprüft"
+      "note": "Pflichtfeld: mindestens eine Nummer (Mobil oder Telefon), wie im Portal; Vitali 30.10.2026; Format-Prüfung; Praxisbetreuer 04.11.2026: Bei einer Anmeldung für ein Kind entscheiden Eltern bzw. Kind selbst, welche Nummer sie angeben; seit v0.10 Prüfung mit der Bibliothek phonenumbers (Standardregion DE); ob die Nummer der Person gehört, wird nicht geprüft; seit v0.13 zusätzlich das freiwillige Feld mobilnummer (Portal: Telefon und Mobil getrennt, beide ohne Sternchen)"
     },
     {
       "field_id": "email",
@@ -777,6 +860,14 @@
       "type": "email",
       "required": true,
       "note": "Pflichtfeld (Praxisbetreuer 17.11.2026); nur Format-Prüfung, keine Bestätigungs-E-Mail; Leerzeichen am Rand werden entfernt, Speicherung in Kleinbuchstaben"
+    },
+    {
+      "field_id": "mobilnummer",
+      "label_de": "Mobilnummer",
+      "type": "phone",
+      "required": false,
+      "required_in_portal": false,
+      "note": "Portal: Mobil Nummer ohne Sternchen; gleiche Prüfung wie telefonnummer. Die Pflicht „mindestens eine Nummer“ erfüllt telefonnummer"
     }
   ],
   "sitzung": {
@@ -894,5 +985,12 @@
   ],
   "_aenderungen_v0_12": [
     "geburtsdatum steht jetzt am Anfang, direkt nach der Anmeldung (Alter und Zustimmung der Eltern werden vor allen anderen Angaben geklärt)"
+  ],
+  "_aenderungen_v0_13": [
+    "neue Pflichtfelder nach der Feldliste des Praxisbetreuers vom 29.10.2026: anrede, familienstand, plz, land, nationalitaet",
+    "neues freiwilliges Feld mobilnummer; telefonnummer bleibt Pflicht (mindestens eine Nummer)",
+    "strasse_hausnummer und taetigkeit („Einsatz als“) sind jetzt Pflicht wie im Portal; strasse_hausnummer steht beim Wohnort",
+    "land und nationalitaet nutzen die Länderliste id_land (Auswahl per Liste); Anrede und Familienstand mit angenommenen Werten, mit Praxisbetreuer bestätigen",
+    "neue Textprüfung pattern/pattern_fehler (Postleitzahl)"
   ]
 }

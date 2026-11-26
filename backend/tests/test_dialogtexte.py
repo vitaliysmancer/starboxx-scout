@@ -1,3 +1,5 @@
+import pytest
+
 from app.anweisung import DIALOG_FRAGEN, DIALOG_KOMMENTAR, FRAGE_HINWEISE, dialog_anweisung
 
 SPRACHFELDER = {
@@ -64,3 +66,23 @@ def test_kommentar_vermeidet_floskeln_am_anfang():
 def test_fragen_werden_natuerlich_und_nicht_woertlich_formuliert():
     assert "natürlich" in DIALOG_FRAGEN
     assert "nicht wörtlich" in DIALOG_FRAGEN
+
+
+NEUE_FELDER = ["anrede", "familienstand", "plz", "land", "nationalitaet", "mobilnummer"]
+
+
+@pytest.mark.parametrize("feld_id", NEUE_FELDER)
+def test_neue_felder_haben_einen_hinweis(feld_id):
+    assert feld_id in FRAGE_HINWEISE
+
+
+def test_nationalitaet_wird_als_staatsangehoerigkeit_erklaert():
+    assert "Staatsangehörigkeit" in FRAGE_HINWEISE["nationalitaet"]
+
+
+def test_land_ist_das_wohnland():
+    assert "wohnt" in FRAGE_HINWEISE["land"]
+
+
+def test_mobilnummer_wird_von_der_telefonnummer_unterschieden():
+    assert "Handy" in FRAGE_HINWEISE["mobilnummer"]

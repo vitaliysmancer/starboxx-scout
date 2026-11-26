@@ -21,13 +21,19 @@ SPALTEN = {
     "faehigkeiten": "faehigkeiten",
     "dialekte": "dialekte",
     "projekt_rubriken": "projekt_rubriken",
+    "anrede": "anrede",
+    "familienstand": "familienstand",
+    "plz": "plz",
+    "land": "id_land",
+    "nationalitaet": "id_nationalitaet",
+    "mobilnummer": "mobilnummer",
 }
 
 # Listen stehen mit Komma getrennt in einer Spalte
 LISTEN_FELDER = ("dialekte", "projekt_rubriken")
-TEXT_FELDER = ("vorname", "nachname", "wohnort", "faehigkeiten")
+TEXT_FELDER = ("vorname", "nachname", "wohnort", "faehigkeiten", "plz")
 
-ID_FELDER = ("haarfarbe", "haarlaenge", "augenfarbe", "konfektion", "konfektionsgroesse")
+ID_FELDER = ("haarfarbe", "haarlaenge", "augenfarbe", "konfektion", "konfektionsgroesse", "land", "nationalitaet")
 
 FELDER = {spalte: feld for feld, spalte in SPALTEN.items()}
 
