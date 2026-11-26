@@ -1,7 +1,7 @@
 {
   "_status": "ENTWURF",
-  "_version": "0.13",
-  "_quelle": "Tabellen des Praxisbetreuers; Listenwerte als numerische IDs (id_*), nur \"Aussehen, Typ\" als Textschlüssel (id_starboxx_aussehen); Stand 26.11.2026 (Felder des Portals nach der Mail des Praxisbetreuers vom 29.10.2026 ergänzt); Stand 04.11.2026 (mit Antworten des Praxisbetreuers vom 31.10.2026 und 04.11.2026: Anmeldung für andere Personen und Minderjährige, Geburtsdatum, Telefonnummer bei Kindern, Sprache Swahili)",
+  "_version": "0.14",
+  "_quelle": "Tabellen des Praxisbetreuers; Listenwerte als numerische IDs (id_*), nur \"Aussehen, Typ\" als Textschlüssel (id_starboxx_aussehen); Stand 26.11.2026, Erweiterung v0.14 (freiwillige Felder nach Tätigkeit, Zuordnung als Annahme); Stand 26.11.2026 (Felder des Portals nach der Mail des Praxisbetreuers vom 29.10.2026 ergänzt); Stand 04.11.2026 (mit Antworten des Praxisbetreuers vom 31.10.2026 und 04.11.2026: Anmeldung für andere Personen und Minderjährige, Geburtsdatum, Telefonnummer bei Kindern, Sprache Swahili)",
   "fields": [
     {
       "field_id": "geburtsdatum",
@@ -621,6 +621,44 @@
       "note": "Praxisbetreuer 29.10.2026: Freitextfeld mit Zahlen; Spanne ca. 25 bis 180+ cm. Abfrage (31.10.2026) bei Fotomodel/Model, Laufstegmodel, Doppelgänger:in, Tänzer:in, Schauspieler:in; nicht bei Hand-/Fußmodel; bei den übrigen Tätigkeiten genügt die Konfektionsgröße"
     },
     {
+      "field_id": "taille",
+      "label_de": "Taille (cm)",
+      "type": "integer",
+      "required": false,
+      "min": 25,
+      "max": 180,
+      "offer_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "5",
+          "7",
+          "8",
+          "11",
+          "13"
+        ]
+      },
+      "note": "Aus der Feldliste des Praxisbetreuers vom 29.10.2026; Zuordnung zur Tätigkeit ist eine Annahme [mit Praxisbetreuer bestätigen]; freiwillig; Bereich wie Brustumfang"
+    },
+    {
+      "field_id": "huefte",
+      "label_de": "Hüftumfang (cm)",
+      "type": "integer",
+      "required": false,
+      "min": 25,
+      "max": 180,
+      "offer_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "5",
+          "7",
+          "8",
+          "11",
+          "13"
+        ]
+      },
+      "note": "Aus der Feldliste des Praxisbetreuers vom 29.10.2026; Zuordnung zur Tätigkeit ist eine Annahme [mit Praxisbetreuer bestätigen]; freiwillig; Bereich wie Brustumfang"
+    },
+    {
       "field_id": "sprache_1",
       "label_de": "Sprache 1",
       "type": "single_choice",
@@ -840,6 +878,169 @@
       "note": "Beispiel-Prompt des Praxisbetreuers vom 17.11.2026; Mehrfachauswahl, im MVP als feste Liste in einer Spalte (Normalisierung als Ausblick)"
     },
     {
+      "field_id": "kuenstlername",
+      "label_de": "Künstlername",
+      "type": "text",
+      "required": false,
+      "max_length": 100,
+      "offer_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "5",
+          "6",
+          "9",
+          "10",
+          "12",
+          "14",
+          "17"
+        ]
+      },
+      "note": "Aus der Feldliste des Praxisbetreuers vom 29.10.2026; Zuordnung zur Tätigkeit ist eine Annahme [mit Praxisbetreuer bestätigen]; freiwillig"
+    },
+    {
+      "field_id": "schauspielausbildung",
+      "label_de": "Schauspielausbildung",
+      "type": "text",
+      "required": false,
+      "max_length": 300,
+      "offer_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "3",
+          "4",
+          "5",
+          "6"
+        ]
+      },
+      "note": "Aus der Feldliste des Praxisbetreuers vom 29.10.2026; Zuordnung zur Tätigkeit ist eine Annahme [mit Praxisbetreuer bestätigen]; freiwillig"
+    },
+    {
+      "field_id": "vita",
+      "label_de": "Vita / bisherige Erfahrung",
+      "type": "text",
+      "required": false,
+      "max_length": 1000,
+      "offer_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "9",
+          "10",
+          "12",
+          "14",
+          "17"
+        ]
+      },
+      "note": "Aus der Feldliste des Praxisbetreuers vom 29.10.2026; Zuordnung zur Tätigkeit ist eine Annahme [mit Praxisbetreuer bestätigen]; freiwillig; Freitext zu Dreh-, Bühnen- und Shooting-Erfahrung"
+    },
+    {
+      "field_id": "sportarten",
+      "label_de": "Sportarten",
+      "type": "text",
+      "required": false,
+      "max_length": 300,
+      "offer_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "3",
+          "4",
+          "5",
+          "11",
+          "13"
+        ]
+      },
+      "note": "Aus der Feldliste des Praxisbetreuers vom 29.10.2026; Zuordnung zur Tätigkeit ist eine Annahme [mit Praxisbetreuer bestätigen]; freiwillig"
+    },
+    {
+      "field_id": "musikalische_faehigkeiten",
+      "label_de": "Musikalische Fähigkeiten",
+      "type": "text",
+      "required": false,
+      "max_length": 300,
+      "offer_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "10",
+          "12",
+          "14"
+        ]
+      },
+      "note": "Aus der Feldliste des Praxisbetreuers vom 29.10.2026; Zuordnung zur Tätigkeit ist eine Annahme [mit Praxisbetreuer bestätigen]; freiwillig"
+    },
+    {
+      "field_id": "kinderanzahl",
+      "label_de": "Anzahl der Kinder",
+      "type": "integer",
+      "required": false,
+      "min": 0,
+      "max": 20,
+      "offer_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "16"
+        ]
+      },
+      "note": "Aus der Feldliste des Praxisbetreuers vom 29.10.2026; Zuordnung zur Tätigkeit ist eine Annahme [mit Praxisbetreuer bestätigen]; freiwillig"
+    },
+    {
+      "field_id": "zwilling",
+      "label_de": "Zwilling",
+      "type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "ja",
+          "label_de": "Ja"
+        },
+        {
+          "value": "nein",
+          "label_de": "Nein"
+        }
+      ],
+      "offer_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "11",
+          "16"
+        ]
+      },
+      "note": "Aus der Feldliste des Praxisbetreuers vom 29.10.2026; Zuordnung zur Tätigkeit ist eine Annahme [mit Praxisbetreuer bestätigen]; freiwillig; Ja/Nein als Auswahl, damit die vorhandenen Schaltflächen genügen"
+    },
+    {
+      "field_id": "bemerkungen",
+      "label_de": "Sonstige Bemerkungen",
+      "type": "text",
+      "required": false,
+      "max_length": 500,
+      "offer_if": {
+        "field": "taetigkeit",
+        "contains_any": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18"
+        ]
+      },
+      "note": "Aus der Feldliste des Praxisbetreuers vom 29.10.2026; Zuordnung zur Tätigkeit ist eine Annahme [mit Praxisbetreuer bestätigen]; freiwillig; wird bei jeder Tätigkeit angeboten"
+    },
+    {
       "field_id": "beruf",
       "label_de": "Beruf",
       "type": "text",
@@ -992,5 +1193,10 @@
     "strasse_hausnummer und taetigkeit („Einsatz als“) sind jetzt Pflicht wie im Portal; strasse_hausnummer steht beim Wohnort",
     "land und nationalitaet nutzen die Länderliste id_land (Auswahl per Liste); Anrede und Familienstand mit angenommenen Werten, mit Praxisbetreuer bestätigen",
     "neue Textprüfung pattern/pattern_fehler (Postleitzahl)"
+  ],
+  "_aenderungen_v0_14": [
+    "neue freiwillige Felder nach der Feldliste des Praxisbetreuers vom 29.10.2026: taille, huefte, kuenstlername, schauspielausbildung, vita, sportarten, musikalische_faehigkeiten, kinderanzahl, zwilling, bemerkungen",
+    "alle über offer_if nach Tätigkeit angeboten (überspringbar), keine Pflicht; Zuordnung zur Tätigkeit ist eine Annahme, mit Praxisbetreuer bestätigen",
+    "zwilling als Ja/Nein-Auswahl; Kernprofil jetzt 48 Dialogfelder"
   ]
 }

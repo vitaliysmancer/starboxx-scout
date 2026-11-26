@@ -27,11 +27,33 @@ SPALTEN = {
     "land": "id_land",
     "nationalitaet": "id_nationalitaet",
     "mobilnummer": "mobilnummer",
+    "taille": "taille",
+    "huefte": "huefte",
+    "kuenstlername": "kuenstlername",
+    "schauspielausbildung": "schauspielausbildung",
+    "vita": "vita",
+    "sportarten": "sportarten",
+    "musikalische_faehigkeiten": "musikalische_faehigkeiten",
+    "kinderanzahl": "kinderanzahl",
+    "zwilling": "zwilling",
+    "bemerkungen": "bemerkungen",
 }
 
 # Listen stehen mit Komma getrennt in einer Spalte
 LISTEN_FELDER = ("dialekte", "projekt_rubriken")
-TEXT_FELDER = ("vorname", "nachname", "wohnort", "faehigkeiten", "plz")
+TEXT_FELDER = (
+    "vorname",
+    "nachname",
+    "wohnort",
+    "faehigkeiten",
+    "plz",
+    "kuenstlername",
+    "schauspielausbildung",
+    "vita",
+    "sportarten",
+    "musikalische_faehigkeiten",
+    "bemerkungen",
+)
 
 ID_FELDER = ("haarfarbe", "haarlaenge", "augenfarbe", "konfektion", "konfektionsgroesse", "land", "nationalitaet")
 

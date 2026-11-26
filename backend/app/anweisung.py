@@ -71,6 +71,21 @@ FRAGE_HINWEISE = {
     "land": "Gemeint ist das Land, in dem die Person wohnt.",
     "nationalitaet": "Gemeint ist die Staatsangehörigkeit der Person, nicht das Wohnland.",
     "mobilnummer": "Gemeint ist eine Handynummer zusätzlich zur Telefonnummer.",
+    "taille": "Gemeint ist der Taillenumfang in Zentimetern.",
+    "huefte": "Gemeint ist der Hüftumfang in Zentimetern.",
+    "kuenstlername": (
+        "Gemeint ist ein Künstlername oder Pseudonym, falls die Person unter einem anderen Namen auftritt."
+    ),
+    "schauspielausbildung": "Gemeint ist eine Schauspielausbildung, zum Beispiel Schauspielschule oder Kurse.",
+    "vita": (
+        "Gemeint ist die bisherige Erfahrung vor der Kamera oder auf der Bühne, "
+        "zum Beispiel Rollen, Drehs oder Shootings."
+    ),
+    "sportarten": "Gemeint sind Sportarten, die die Person gut beherrscht.",
+    "musikalische_faehigkeiten": "Gemeint sind Instrumente oder Gesang, die die Person beherrscht.",
+    "kinderanzahl": "Gemeint ist die Anzahl der eigenen Kinder der Person.",
+    "zwilling": "Gemeint ist, ob die Person selbst einen Zwilling oder eine Zwillingsschwester oder einen Zwillingsbruder hat.",
+    "bemerkungen": "Gemeint ist, ob die Person noch etwas Wichtiges ergänzen möchte, das bisher nicht gefragt wurde.",
     "konfektion": "Gemeint ist die Kleidergröße in Buchstaben, nicht in Zahlen.",
     "konfektionsgroesse": (
         "Gemeint ist die Kleidergröße als Zahl, nicht in Buchstaben. "

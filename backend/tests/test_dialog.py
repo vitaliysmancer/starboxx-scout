@@ -100,9 +100,9 @@ def test_dialog_fields_beginnt_mit_sitzungsfeldern():
     assert felder[0]["field_id"] == "anmeldung_fuer"
 
 
-def test_dialog_fields_enthaelt_alle_38_felder():
+def test_dialog_fields_enthaelt_alle_48_felder():
     felder = dialog_fields(load_schema())
-    assert len(felder) == 38
+    assert len(felder) == 48
 
 
 def test_ergaenzen_erwachsen():

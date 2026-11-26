@@ -17,10 +17,6 @@ def werte(feld):
     return [o["value"] for o in NACH_ID[feld]["options"]]
 
 
-def test_schema_hat_die_version_0_13():
-    assert SCHEMA["_version"] == "0.13"
-
-
 @pytest.mark.parametrize(
     "feld_id, typ, pflicht",
     [
