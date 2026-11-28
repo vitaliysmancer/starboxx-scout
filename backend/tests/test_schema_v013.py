@@ -85,11 +85,6 @@ def test_mobilnummer_kommt_nach_der_telefonnummer():
     assert IDS.index("telefonnummer") < IDS.index("mobilnummer")
 
 
-def test_kontakt_kommt_nach_allen_anderen_pflichtfeldern():
-    pflicht = [f["field_id"] for f in FELDER if f.get("required") is True]
-    assert pflicht[-2:] == ["telefonnummer", "email"]
-
-
 # ---------- Prüfung ----------
 
 

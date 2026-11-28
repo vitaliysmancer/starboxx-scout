@@ -1,6 +1,6 @@
 {
   "_status": "ENTWURF",
-  "_version": "0.14",
+  "_version": "0.15",
   "_quelle": "Tabellen des Praxisbetreuers; Listenwerte als numerische IDs (id_*), nur \"Aussehen, Typ\" als Textschlüssel (id_starboxx_aussehen); Stand 26.11.2026, Erweiterung v0.14 (freiwillige Felder nach Tätigkeit, Zuordnung als Annahme); Stand 26.11.2026 (Felder des Portals nach der Mail des Praxisbetreuers vom 29.10.2026 ergänzt); Stand 04.11.2026 (mit Antworten des Praxisbetreuers vom 31.10.2026 und 04.11.2026: Anmeldung für andere Personen und Minderjährige, Geburtsdatum, Telefonnummer bei Kindern, Sprache Swahili)",
   "fields": [
     {
@@ -150,6 +150,20 @@
       "required": true,
       "max_length": 100,
       "note": "Beispiel-Prompt des Praxisbetreuers vom 17.11.2026 (Basisdaten); geht als Teil der Nachricht an die Gemini-API"
+    },
+    {
+      "field_id": "email",
+      "label_de": "E-Mail-Adresse",
+      "type": "email",
+      "required": true,
+      "note": "Pflichtfeld (Praxisbetreuer 17.11.2026); nur Format-Prüfung, keine Bestätigungs-E-Mail; Leerzeichen am Rand werden entfernt, Speicherung in Kleinbuchstaben"
+    },
+    {
+      "field_id": "telefonnummer",
+      "label_de": "Telefonnummer",
+      "type": "phone",
+      "required": true,
+      "note": "Pflichtfeld: mindestens eine Nummer (Mobil oder Telefon), wie im Portal; Vitali 30.10.2026; Format-Prüfung; Praxisbetreuer 04.11.2026: Bei einer Anmeldung für ein Kind entscheiden Eltern bzw. Kind selbst, welche Nummer sie angeben; seit v0.10 Prüfung mit der Bibliothek phonenumbers (Standardregion DE); ob die Nummer der Person gehört, wird nicht geprüft; seit v0.13 zusätzlich das freiwillige Feld mobilnummer (Portal: Telefon und Mobil getrennt, beide ohne Sternchen)"
     },
     {
       "field_id": "familienstand",
@@ -1049,20 +1063,6 @@
       "note": "Freitext, echter Beruf (z. B. Student, Maler/Lackierer); Praxisbetreuer 27.10.2026"
     },
     {
-      "field_id": "telefonnummer",
-      "label_de": "Telefonnummer",
-      "type": "phone",
-      "required": true,
-      "note": "Pflichtfeld: mindestens eine Nummer (Mobil oder Telefon), wie im Portal; Vitali 30.10.2026; Format-Prüfung; Praxisbetreuer 04.11.2026: Bei einer Anmeldung für ein Kind entscheiden Eltern bzw. Kind selbst, welche Nummer sie angeben; seit v0.10 Prüfung mit der Bibliothek phonenumbers (Standardregion DE); ob die Nummer der Person gehört, wird nicht geprüft; seit v0.13 zusätzlich das freiwillige Feld mobilnummer (Portal: Telefon und Mobil getrennt, beide ohne Sternchen)"
-    },
-    {
-      "field_id": "email",
-      "label_de": "E-Mail-Adresse",
-      "type": "email",
-      "required": true,
-      "note": "Pflichtfeld (Praxisbetreuer 17.11.2026); nur Format-Prüfung, keine Bestätigungs-E-Mail; Leerzeichen am Rand werden entfernt, Speicherung in Kleinbuchstaben"
-    },
-    {
       "field_id": "mobilnummer",
       "label_de": "Mobilnummer",
       "type": "phone",
@@ -1198,5 +1198,9 @@
     "neue freiwillige Felder nach der Feldliste des Praxisbetreuers vom 29.10.2026: taille, huefte, kuenstlername, schauspielausbildung, vita, sportarten, musikalische_faehigkeiten, kinderanzahl, zwilling, bemerkungen",
     "alle über offer_if nach Tätigkeit angeboten (überspringbar), keine Pflicht; Zuordnung zur Tätigkeit ist eine Annahme, mit Praxisbetreuer bestätigen",
     "zwilling als Ja/Nein-Auswahl; Kernprofil jetzt 48 Dialogfelder"
+  ],
+  "_aenderungen_v0_15": [
+    "E-Mail-Adresse und Telefonnummer stehen jetzt direkt nach dem Nachnamen (Wunsch des Praxisbetreuers vom 28.11.2026), damit die Kontaktdaten auch bei einem abgebrochenen Gespräch vorliegen",
+    "mobilnummer bleibt am Ende; keine Änderung an Pflicht und Prüfung der Felder"
   ]
 }

@@ -63,26 +63,22 @@ def test_danach_kommen_anrede_und_vorname():
     assert ids(next_fields(FELDER, antworten)) == ["anrede", "vorname"]
 
 
-def test_dann_kommen_nachname_und_familienstand():
+def test_dann_kommen_nachname_und_e_mail():
     antworten = {
         "anmeldung_fuer": "selbst", "geburtsdatum": "15.05.1990",
         "taetigkeit": ["5"], "anrede": "frau", "vorname": "Sarah",
     }
-    assert ids(next_fields(FELDER, antworten)) == ["nachname", "familienstand"]
+    assert ids(next_fields(FELDER, antworten)) == ["nachname", "email"]
 
 
 def test_dann_kommt_der_wohnort():
     antworten = {
         "anmeldung_fuer": "selbst", "geburtsdatum": "15.05.1990",
         "taetigkeit": ["5"], "anrede": "frau", "vorname": "Sarah",
-        "nachname": "Meier", "familienstand": "ledig",
+        "nachname": "Meier", "email": "sarah@example.de", "telefonnummer": "030 1234567",
+        "familienstand": "ledig",
     }
     assert ids(next_fields(FELDER, antworten))[0] == "wohnort"
-
-
-def test_kontakt_kommt_zuletzt():
-    # Telefon und E-Mail sind die letzten Pflichtfelder, danach nur noch die freiwillige Mobilnummer
-    assert ids(FELDER)[-3:] == ["telefonnummer", "email", "mobilnummer"]
 
 
 # ---------- Prüfung ----------

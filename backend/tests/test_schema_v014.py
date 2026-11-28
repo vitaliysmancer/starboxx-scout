@@ -42,10 +42,6 @@ TEXTFELDER = {
 }
 
 
-def test_schema_hat_die_version_0_14():
-    assert SCHEMA["_version"] == "0.14"
-
-
 def test_dialog_hat_48_felder():
     assert len(FELDER) == 48
 
@@ -111,10 +107,6 @@ def test_neue_angaben_stehen_vor_dem_beruf():
     ]
     positionen = [IDS.index(f) for f in kette]
     assert positionen == sorted(positionen)
-
-
-def test_kontakt_bleibt_am_ende():
-    assert IDS[-3:] == ["telefonnummer", "email", "mobilnummer"]
 
 
 # ---------- Prüfung ----------

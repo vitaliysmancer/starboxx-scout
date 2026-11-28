@@ -44,12 +44,12 @@ def test_aussehen_typ_liste(fields):
     assert validate_value(f, ["afro", "xyz"]) is not None
 
 
-def test_email_ist_pflichtfeld_direkt_nach_telefonnummer(fields):
+def test_email_ist_pflichtfeld_direkt_vor_telefonnummer(fields):
     f = fields["email"]
     assert f["type"] == "email"
     assert f["required"] is True
     namen = list(fields)
-    assert namen.index("email") == namen.index("telefonnummer") + 1
+    assert namen.index("email") + 1 == namen.index("telefonnummer")
 
 
 @pytest.mark.parametrize(
