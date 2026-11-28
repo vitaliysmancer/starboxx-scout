@@ -73,14 +73,9 @@ FRAGE_HINWEISE = {
     "mobilnummer": "Gemeint ist eine Handynummer zusätzlich zur Telefonnummer.",
     "taille": "Gemeint ist der Taillenumfang in Zentimetern.",
     "huefte": "Gemeint ist der Hüftumfang in Zentimetern.",
-    "kuenstlername": (
-        "Gemeint ist ein Künstlername oder Pseudonym, falls die Person unter einem anderen Namen auftritt."
-    ),
+    "kuenstlername": "Gemeint ist ein Künstlername oder Künstlerpseudonym, falls die Person unter einem anderen Namen auftritt.",
     "schauspielausbildung": "Gemeint ist eine Schauspielausbildung, zum Beispiel Schauspielschule oder Kurse.",
-    "vita": (
-        "Gemeint ist die bisherige Erfahrung vor der Kamera oder auf der Bühne, "
-        "zum Beispiel Rollen, Drehs oder Shootings."
-    ),
+    "vita": "Gemeint ist die bisherige Erfahrung vor der Kamera oder auf der Bühne, zum Beispiel Rollen, Drehs oder Shootings.",
     "sportarten": "Gemeint sind Sportarten, die die Person gut beherrscht.",
     "musikalische_faehigkeiten": "Gemeint sind Instrumente oder Gesang, die die Person beherrscht.",
     "kinderanzahl": "Gemeint ist die Anzahl der eigenen Kinder der Person.",
@@ -99,7 +94,19 @@ DIALOG_KIND = (
     "Nur Telefonnummer, E-Mail-Adresse und Anschrift sind die Kontaktdaten der Eltern."
 )
 
-DIALOG_ENDE = "Alle Angaben sind vollständig. Bedanke dich kurz und verabschiede dich freundlich."
+DIALOG_ENDE = (
+    "Alle Angaben sind vollständig. Bedanke dich kurz und weise darauf hin, "
+    "dass die Person jederzeit auf „Beenden“ tippen kann."
+)
+
+DIALOG_VERTIEFUNG = (
+    "Alle Pflichtangaben sind vollständig, das Gespräch läuft aber weiter. "
+    "Frage die Person freundlich, ob sie noch etwas ergänzen möchte. "
+    "Wähle dazu höchstens zwei der folgenden Themen aus und nenne sie als Beispiel. "
+    "Bei Themen mit bisheriger Angabe darf die Person weitere Angaben hinzufügen, "
+    "wiederhole die bisherige Angabe nicht. "
+    "Weise darauf hin, dass sie jederzeit auf „Beenden“ tippen kann, wenn sie fertig ist."
+)
 
 
 def dialog_anweisung(
@@ -109,6 +116,7 @@ def dialog_anweisung(
     anfang: bool = False,
     optional_ids=frozenset(),
     fuer_kind: bool = False,
+    vertiefung_themen=(),
 ) -> str:
     """Anweisung für die Antwort im Aufnahmegespräch: Kommentar plus offene Fragen."""
     teile = [DIALOG_ROLLE]
@@ -140,6 +148,15 @@ def dialog_anweisung(
             zeilen.append(f"- „{label}“{zusatz}" + (f" – {hinweis}" if hinweis else ""))
         teile.append(DIALOG_FRAGEN)
         teile.append("Offene Angaben (in dieser Reihenfolge):\n" + "\n".join(zeilen))
+    elif vertiefung_themen:
+        zeilen = []
+        for feld, bisher in vertiefung_themen:
+            label = feld.get("label_de") or feld["field_id"]
+            hinweis = FRAGE_HINWEISE.get(feld["field_id"])
+            stand = f" (bisher: {bisher})" if bisher else " (noch leer)"
+            zeilen.append(f"- „{label}“{stand}" + (f" – {hinweis}" if hinweis else ""))
+        teile.append(DIALOG_VERTIEFUNG)
+        teile.append("Themen:\n" + "\n".join(zeilen))
     else:
         teile.append(DIALOG_ENDE)
     return "\n".join(teile)

@@ -95,6 +95,7 @@ def extraktion_anweisung(
     aktuelle_frage: dict | None = None,
     heute: date | None = None,
     fuer_kind: bool = False,
+    bisher: dict | None = None,
 ) -> str:
     teile = [ROLLE, REGELN]
     if fuer_kind:
@@ -109,6 +110,12 @@ def extraktion_anweisung(
             "Eine kurze Antwort wie „braun“ oder „180“ gehört dann zu diesem Feld."
         )
     teile.append("Felder:\n" + "\n".join(_feldbeschreibung(f) for f in felder))
+    if bisher:
+        zeilen = "\n".join(f"- {feld_id}: {text}" for feld_id, text in bisher.items())
+        teile.append(
+            "Zu diesen Feldern steht schon etwas. Nenne dazu nur neue Angaben, "
+            "die dort noch nicht stehen:\n" + zeilen
+        )
     return "\n".join(teile)
 
 

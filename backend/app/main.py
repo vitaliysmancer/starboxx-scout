@@ -35,6 +35,7 @@ from app.regeln import bmi_warnung, ist_gueltige_anmeldung
 from app.schema import load_schema
 from app.session_db import (
     anmeldung_setzen,
+    beenden_setzen,
     einwilligung_setzen,
     foto_anzahl,
     foto_loeschen,
@@ -57,6 +58,7 @@ from app.session_db import (
 from app.sitzung import ist_session_gesperrt, ist_verworfen
 from app.standort import standort_fehler
 from app.validation import validate_value
+from app.vertiefung import NACHRICHTEN_MAX
 from app.zustand import antworten_aus_sitzung, frage_beschreibung, frage_zustand
 
 app = FastAPI(title="Starboxx Scout")
@@ -281,6 +283,9 @@ def fortsetzen(token: str):
     uebersprungen = uebersprungen_laden(token) or []
     heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
     zustand = frage_zustand(dialog_fields(load_schema()), dict(antworten), heute, uebersprungen)
+    beendet = bool(sitzung.get("completed_at"))
+    zustand["beendet"] = beendet
+    zustand["vertiefung"] = bool(zustand.get("fertig")) and not beendet
     return {"antworten": antworten, **zustand}
 
 
@@ -349,6 +354,15 @@ def nachricht_annehmen(token: str, eingabe: NachrichtEingabe):
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
     if ist_session_gesperrt(sitzung):
         raise HTTPException(status_code=403, detail="Session gesperrt")
+    if sitzung.get("completed_at"):
+        raise HTTPException(status_code=409, detail="Gespräch beendet")
+    verlauf = nachrichten_laden(token) or []
+    gesendet = sum(1 for rolle, _ in verlauf if rolle == "user")
+    if gesendet >= NACHRICHTEN_MAX:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Nachrichtenlimit erreicht ({NACHRICHTEN_MAX}). Tippe auf „Beenden“.",
+        )
     antworten = antworten_sammeln(token, sitzung)
     if antworten is None:
         raise HTTPException(status_code=404, detail="Session nicht gefunden")
@@ -370,6 +384,7 @@ def nachricht_annehmen(token: str, eingabe: NachrichtEingabe):
             bezeichnungen=bezeichnungen_laden(felder),
             anfang=eingabe.modus == "anfang",
             lesen=eingabe.modus == "text",
+            runde=gesendet,
         )
     except BudgetFehler:
         raise HTTPException(status_code=503, detail="Budget aufgebraucht")
@@ -396,8 +411,36 @@ def status_lesen(token: str):
     uebersprungen = uebersprungen_laden(token) or []
     heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
     felder = dialog_fields(load_schema())
-    status = status_bauen(felder, antworten, uebersprungen, heute, bezeichnungen_laden(felder))
+    status = status_bauen(
+        felder,
+        antworten,
+        uebersprungen,
+        heute,
+        bezeichnungen_laden(felder),
+        beendet=bool(sitzung.get("completed_at")),
+    )
     return chat_antwort(status)
+
+
+@app.post("/sessions/{token}/beenden")
+def beenden(token: str):
+    sitzung = sitzung_zeile_laden(token)
+    if sitzung is None:
+        raise HTTPException(status_code=404, detail="Session nicht gefunden")
+    if ist_session_gesperrt(sitzung):
+        raise HTTPException(status_code=403, detail="Session gesperrt")
+    if sitzung.get("completed_at"):
+        return {"beendet": True}
+    antworten = antworten_sammeln(token, sitzung)
+    if antworten is None:
+        raise HTTPException(status_code=404, detail="Session nicht gefunden")
+    uebersprungen = uebersprungen_laden(token) or []
+    heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
+    felder = dialog_fields(load_schema())
+    if not status_bauen(felder, antworten, uebersprungen, heute, None, 1)["fertig"]:
+        raise HTTPException(status_code=400, detail="Es fehlen noch Pflichtangaben")
+    beenden_setzen(token)
+    return {"beendet": True}
 
 
 @app.get("/sessions/{token}/messages")

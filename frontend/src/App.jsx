@@ -320,6 +320,8 @@ function App() {
   const [sedcard, setSedcard] = useState([])
   const [fortschritt, setFortschritt] = useState(0)
   const [fertig, setFertig] = useState(false)
+  // beendet: die Person hat auf „Beenden“ getippt; bis dahin läuft das Gespräch weiter (Vertiefung)
+  const [beendet, setBeendet] = useState(false)
   const [gesperrt, setGesperrt] = useState(false)
   const [hinweise, setHinweise] = useState([])
   const [eingabe, setEingabe] = useState('')
@@ -373,6 +375,7 @@ function App() {
     setSedcard(daten.sedcard || [])
     setFortschritt(daten.fortschritt || 0)
     setFertig(Boolean(daten.fertig))
+    setBeendet(Boolean(daten.beendet))
     // jeder Hinweis wird nur einmal angezeigt
     const neu = (daten.hinweise || []).filter((h) => !gesehenRef.current.includes(h))
     gesehenRef.current = [...gesehenRef.current, ...neu]
@@ -413,6 +416,7 @@ function App() {
       setSedcard([])
       setFortschritt(0)
       setFertig(false)
+      setBeendet(false)
       setGesperrt(false)
       setHinweise([])
       setEingabe('')
@@ -507,6 +511,23 @@ function App() {
     }
   }
 
+  async function gespraechBeenden() {
+    if (beschaeftigt) {
+      return
+    }
+    setBeschaeftigt(true)
+    setFehler(null)
+    try {
+      await anfragen('/beenden', { method: 'POST' })
+      setBeendet(true)
+      setFragen([])
+    } catch (e) {
+      setFehler(fehlerText(e))
+    } finally {
+      setBeschaeftigt(false)
+    }
+  }
+
   function textAnfuegen(text) {
     // diktierter Text wird an die Eingabe angehängt, gesendet wird erst per Knopf
     setEingabe((alt) => (alt ? alt + ' ' : '') + text)
@@ -530,7 +551,9 @@ function App() {
   }
 
   const imGespraech = token && einwilligung && !gesperrt
-  const leisteSichtbar = imGespraech && !fertig
+  const leisteSichtbar = imGespraech && !beendet
+  // Vertiefung: alle Fragen beantwortet, das Gespräch läuft weiter bis „Beenden“
+  const vertiefung = fertig && !beendet
   // Freitext-Fragen brauchen das Eingabefeld, bei Fragen mit Schaltflächen reicht ein kleiner Knopf
   const eingabeSichtbar = schreiben || fragen.length === 0 || fragen.some((f) => !frageHatSteuerung(f))
 
@@ -618,7 +641,7 @@ function App() {
 
           {imGespraech && <Hinweise hinweise={hinweise} />}
 
-          {imGespraech && fertig && (
+          {imGespraech && beendet && (
             <div className="erfolg">
               <h2>Fertig!</h2>
               <p>Danke, deine Angaben sind gespeichert. Wir melden uns bei dir.</p>
@@ -653,6 +676,16 @@ function App() {
               <p className={meldung.fehler ? 'fehler' : 'klein'} role="status">
                 {meldung.text}
               </p>
+            )}
+            {vertiefung && (
+              <button
+                type="button"
+                className="btn btn-link"
+                onClick={gespraechBeenden}
+                disabled={beschaeftigt}
+              >
+                Beenden
+              </button>
             )}
             {eingabeSichtbar ? (
               <div className="eingabe-zeile">
