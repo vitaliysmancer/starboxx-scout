@@ -88,7 +88,8 @@ def sitzung_zeile_laden(token: str) -> dict | None:
     with engine.connect() as conn:
         zeile = conn.execute(
             text(
-                "SELECT anmeldung_fuer, zustimmung_eltern_at, gesperrt_at, completed_at "
+                # einwilligung_at: nach dem Neuladen der Seite wissen, ob die Einwilligung vorliegt
+                "SELECT anmeldung_fuer, zustimmung_eltern_at, gesperrt_at, completed_at, einwilligung_at "
                 "FROM sessions WHERE session_token = :token"
             ),
             {"token": token},

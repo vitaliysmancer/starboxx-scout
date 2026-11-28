@@ -11,6 +11,33 @@ const API = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000'
 const PLATTFORMEN = ['Instagram', 'TikTok', 'YouTube', 'LinkedIn', 'Facebook']
 // pro Nachricht gehen zwei KI-Anfragen raus (lesen, antworten): etwas mehr Zeit
 const KI_TIMEOUT_MS = 40000
+// Token der Sitzung im Browser: nach Neuladen oder Verbindungsabbruch geht das Gespräch weiter
+const TOKEN_SCHLUESSEL = 'scout_token'
+
+function tokenMerken(token) {
+  try {
+    localStorage.setItem(TOKEN_SCHLUESSEL, token)
+  } catch {
+    // Speicher gesperrt (zum Beispiel privater Modus): dann läuft es ohne Fortsetzen
+  }
+}
+
+function tokenVergessen() {
+  try {
+    localStorage.removeItem(TOKEN_SCHLUESSEL)
+  } catch {
+    // nichts zu tun
+  }
+}
+
+function tokenLesen() {
+  try {
+    return localStorage.getItem(TOKEN_SCHLUESSEL)
+  } catch {
+    return null
+  }
+}
+
 const HINWEIS_TEXTE = {
   bmi_pruefen:
     'Deine Angaben zu Größe und Gewicht wirken ungewöhnlich. Bitte prüfe sie noch einmal.',
@@ -333,6 +360,8 @@ function App() {
   const [schreiben, setSchreiben] = useState(false)
   // Land aus dem Standort: wird bei der Frage nach dem Land vorausgewählt
   const [landVorgabe, setLandVorgabe] = useState('')
+  // true, solange eine gespeicherte Sitzung geladen wird
+  const [laedt, setLaedt] = useState(() => Boolean(tokenLesen()))
   // Hinweise, die schon einmal angezeigt wurden
   const gesehenRef = useRef([])
   const endeRef = useRef(null)
@@ -356,6 +385,41 @@ function App() {
       endeRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' })
     }
   }, [beschaeftigt])
+
+  // gespeicherte Sitzung beim Start wieder aufnehmen
+  useEffect(() => {
+    const gespeichert = tokenLesen()
+    if (!gespeichert) {
+      return
+    }
+    async function fortsetzen() {
+      try {
+        const antwort = await fetch(`${API}/sessions/${gespeichert}/status`)
+        if (antwort.status === 404) {
+          tokenVergessen()
+          return
+        }
+        if (!antwort.ok) {
+          throw new Error('Status ' + antwort.status)
+        }
+        const daten = await antwort.json()
+        setToken(gespeichert)
+        setEinwilligung(Boolean(daten.einwilligung) || Boolean(daten.gesperrt))
+        if (daten.einwilligung) {
+          const verlauf = await fetch(`${API}/sessions/${gespeichert}/messages`)
+          if (verlauf.ok) {
+            setNachrichten((await verlauf.json()).nachrichten)
+          }
+          zustandUebernehmen(daten)
+        }
+      } catch (e) {
+        setFehler(fehlerText(e))
+      } finally {
+        setLaedt(false)
+      }
+    }
+    fortsetzen()
+  }, [])
 
   async function anfragen(pfad, optionen) {
     const antwort = await fetch(`${API}/sessions/${token}${pfad}`, optionen)
@@ -412,6 +476,7 @@ function App() {
         throw new Error('Status ' + antwort.status)
       }
       const daten = await antwort.json()
+      tokenMerken(daten.session_token)
       setToken(daten.session_token)
       setEinwilligung(false)
       setNachrichten([])
@@ -573,7 +638,9 @@ function App() {
 
       <main className="seite">
         <section className="karte">
-          {!token && (
+          {laedt && <p>Einen Moment, dein Gespräch wird geladen …</p>}
+
+          {!token && !laedt && (
             <>
               <h1>Willkommen bei Starboxx Scout</h1>
               <p>

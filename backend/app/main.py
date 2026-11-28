@@ -419,7 +419,10 @@ def status_lesen(token: str):
         bezeichnungen_laden(felder),
         beendet=bool(sitzung.get("completed_at")),
     )
-    return chat_antwort(status)
+    antwort = chat_antwort(status)
+    # nach dem Neuladen der Seite weiß die App so, ob die Einwilligung schon vorliegt
+    antwort["einwilligung"] = bool(sitzung.get("einwilligung_at"))
+    return antwort
 
 
 @app.post("/sessions/{token}/beenden")

@@ -50,6 +50,7 @@ def test_vorschlag_mit_plz_und_ort():
         "strasse_hausnummer": "Rosenweg 12",
         "plz": "12619",
         "ort": "Berlin",
+        "land": None,
     }
 
 
