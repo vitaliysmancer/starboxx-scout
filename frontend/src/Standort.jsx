@@ -45,15 +45,16 @@ function standortFehlerText(e) {
 }
 
 function adressText(vorschlag) {
-  // ein Satz, aus dem der Scout Wohnort und Straße lesen kann
+  // ein Satz, aus dem der Scout Wohnort, Straße und Postleitzahl lesen kann
   const strasse = vorschlag.strasse_hausnummer
+  const plz = vorschlag.plz ? `, PLZ ${vorschlag.plz}` : ''
   if (vorschlag.ort && strasse) {
-    return `Ich wohne in ${vorschlag.ort}, ${strasse}`
+    return `Ich wohne in ${vorschlag.ort}, ${strasse}${plz}`
   }
   if (vorschlag.ort) {
-    return `Ich wohne in ${vorschlag.ort}`
+    return `Ich wohne in ${vorschlag.ort}${plz}`
   }
-  return strasse || ''
+  return strasse ? strasse + plz : ''
 }
 
 function Standort({ api, token, onAdresse }) {
@@ -93,7 +94,7 @@ function Standort({ api, token, onAdresse }) {
         })
         return
       }
-      onAdresse(text)
+      onAdresse(text, daten.vorschlag)
       setMeldung({
         text: 'Adresse gefunden. Bitte prüfe sie im Eingabefeld und bestätige mit „Senden“.',
         fehler: false,

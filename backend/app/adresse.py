@@ -37,7 +37,19 @@ def vorschlag_aus_antwort(daten) -> dict | None:
         "strasse_hausnummer": strasse,
         "plz": adresse.get("postcode"),
         "ort": _erster_wert(adresse, ORTS_SCHLUESSEL),
+        "land": adresse.get("country"),
     }
+
+
+def land_id_finden(land: str | None, laender: list[tuple]) -> str | None:
+    """Id des Landes aus der Länderliste (Id, Name); die Ids sind Text, wie in /optionen."""
+    if not land or not land.strip():
+        return None
+    gesucht = land.strip().casefold()
+    for id_land, name in laender:
+        if name.strip().casefold() == gesucht:
+            return str(id_land)
+    return None
 
 
 def nominatim_abrufen(breite: float, laenge: float) -> dict:

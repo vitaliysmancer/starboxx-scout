@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.exc import IntegrityError
 
-from app.adresse import AdressFehler, adresse_suchen
+from app.adresse import AdressFehler, adresse_suchen, land_id_finden
 from app.config import settings
 from app.cors import origins_aus_text
 from app.db import check_connection
@@ -512,6 +512,10 @@ def adresse_vorschlagen(token: str, eingabe: KoordinatenEingabe):
         vorschlag = adresse_suchen(eingabe.breitengrad, eingabe.laengengrad)
     except AdressFehler:
         raise HTTPException(status_code=502, detail="Adressdienst nicht erreichbar")
+    if vorschlag:
+        # das Land wird in der Länderliste gesucht, damit die Auswahl vorbelegt werden kann
+        laender = optionen_laden("id_land", "land_de") if vorschlag.get("land") else []
+        vorschlag["land_id"] = land_id_finden(vorschlag.get("land"), laender)
     return {"vorschlag": vorschlag}
 
 

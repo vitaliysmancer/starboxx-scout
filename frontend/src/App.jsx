@@ -91,9 +91,10 @@ function Sedcard({ eintraege, fortschritt }) {
   )
 }
 
-function FrageEingabe({ frage, api, beschaeftigt, onAntwort, onFehler }) {
+function FrageEingabe({ frage, api, beschaeftigt, onAntwort, onFehler, vorgabe }) {
   const [auswahl, setAuswahl] = useState([])
-  const [gewaehlt, setGewaehlt] = useState('')
+  // vorgabe: schon bekannte Auswahl, zum Beispiel das Land aus dem Standort
+  const [gewaehlt, setGewaehlt] = useState(vorgabe || '')
   const [optionenListe, setOptionenListe] = useState([])
   const [plattform, setPlattform] = useState(PLATTFORMEN[0])
   const [profilname, setProfilname] = useState('')
@@ -330,6 +331,8 @@ function App() {
   const [fehler, setFehler] = useState(null)
   // Eingabefeld bei Fragen mit Schaltflächen nur auf Wunsch zeigen
   const [schreiben, setSchreiben] = useState(false)
+  // Land aus dem Standort: wird bei der Frage nach dem Land vorausgewählt
+  const [landVorgabe, setLandVorgabe] = useState('')
   // Hinweise, die schon einmal angezeigt wurden
   const gesehenRef = useRef([])
   const endeRef = useRef(null)
@@ -422,6 +425,7 @@ function App() {
       setEingabe('')
       setMeldung(null)
       setSchreiben(false)
+      setLandVorgabe('')
       gesehenRef.current = []
       setFehler(null)
     } catch (e) {
@@ -545,9 +549,10 @@ function App() {
     }
   }
 
-  function adresseUebernehmen(text) {
+  function adresseUebernehmen(text, vorschlag) {
     setEingabe(text)
     setSchreiben(true)
+    setLandVorgabe((vorschlag && vorschlag.land_id) || '')
   }
 
   const imGespraech = token && einwilligung && !gesperrt
@@ -630,6 +635,7 @@ function App() {
                   beschaeftigt={beschaeftigt}
                   onAntwort={antwortSenden}
                   onFehler={setFehler}
+                  vorgabe={f.field_id === 'land' ? landVorgabe : ''}
                 />
               ))}
               {/* Standort-Knopf beim Wohnort und bei der Straße */}
